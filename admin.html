@@ -2,112 +2,250 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل مدیریت | سینما آنلاین</title>
+<title>پنل کنترل</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --bg: #0a0a12; --panel: rgba(255,255,255,0.045); --border: rgba(255,255,255,0.09); --accent: #8b5cf6; --text: #f2f2f8; --muted: #9aa0b5; --radius: 16px; }
-  body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.8; padding: 20px; }
-  .wrap { max-width: 900px; margin: 0 auto; }
-  h1 { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: var(--accent); }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
-  .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
-  .field-label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
-  input[type="text"], input[type="url"] { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #0d0d17; color: var(--text); font-family: inherit; font-size: 14px; outline: none; }
-  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
-  .btn { display: block; width: 100%; padding: 11px; border-radius: 10px; border: none; cursor: pointer; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; margin-top: 14px; transition: .2s; }
-  .btn:hover { filter: brightness(1.1); }
-  .btn.ghost { background: rgba(255,255,255,.06); border: 1px solid var(--border); font-weight: 500; }
-  .divider { text-align: center; color: var(--muted); font-size: 12px; margin: 20px 0 10px; }
-  .drop-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed var(--border); border-radius: 12px; padding: 26px 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-align: center; transition: .2s; }
-  .drop-zone small { font-size: 11px; color: #6b7186; }
-  .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(139,92,246,.06); color: #fff; }
-  .drop-zone input { display: none; }
-  .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.02); margin-bottom: 10px; }
-  .admin-item.active { border-color: var(--accent); background: rgba(139,92,246,.07); }
-  .admin-item-title { font-size: 14px; font-weight: 600; }
-  .admin-item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .admin-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
-  .icon-btn { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; font-size: 12px; cursor: pointer; transition: .2s; white-space: nowrap; }
-  .icon-btn:hover { background: rgba(255,255,255,.1); }
-  .icon-btn.play-btn { border-color: rgba(139,92,246,.5); color: #cbb6ff; }
-  .icon-btn.del-btn { border-color: rgba(244,63,94,.4); color: #ffb3c0; }
-  .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.15); color: #ddd; white-space: nowrap; }
-  .badge-youtube { border-color: rgba(244,63,94,.55); color: #ffb3c0; }
-  .badge-aparat { border-color: rgba(251,146,60,.55); color: #ffd0a6; }
-  .badge-direct { border-color: rgba(34,211,238,.55); color: #a8f0fb; }
-  .badge-file { border-color: rgba(74,222,128,.55); color: #b7f7cb; }
-  .empty { text-align: center; color: var(--muted); padding: 40px 20px; border: 1px dashed var(--border); border-radius: var(--radius); font-size: 14px; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background: #0a0a12; color: #f2f2f8; padding: 24px; line-height: 1.8;
+  }
+  .wrap { max-width: 850px; margin: 0 auto; }
+  h1 { font-size: 20px; color: #a78bfa; margin-bottom: 18px; }
+  .box {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #9aa0b5; margin: 10px 0 4px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,.12); background: #0d0d17; color: #fff;
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  .btn {
+    width: 100%; padding: 11px; border: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-top: 12px;
+  }
+  .btn.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid rgba(255,255,255,.09);
+    border-radius: 10px; margin-bottom: 8px; background: rgba(255,255,255,.02);
+  }
+  .item.active { border-color: #8b5cf6; background: rgba(139,92,246,.1); }
+  .actions { display: flex; gap: 6px; }
+  .mini {
+    padding: 5px 10px; font-size: 12px; border-radius: 7px;
+    border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06);
+    color: #fff; cursor: pointer; font-family: inherit;
+  }
+  .hint { font-size: 12px; color: #888; margin-top: 6px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>⚙️ پنل مدیریت</h1>
-  <div class="card">
-    <h2>➕ افزودن ویدیو با لینک</h2>
-    <label class="field-label" for="adminTitle">عنوان (اختیاری)</label>
-    <input type="text" id="adminTitle" placeholder="مثلاً مراسم افتتاحیه">
-    <label class="field-label" for="adminUrl">لینک ویدیو</label>
-    <input type="url" id="adminUrl" placeholder="آپارات / یوتیوب / لینک مستقیم mp4">
-    <button class="btn" id="addUrlBtn">افزودن و پخش برای همه</button>
-    <div class="divider">یا</div>
-    <h2>📁 آپلود فایل ویدیو</h2>
-    <label class="drop-zone" id="dropZone">
-      <input type="file" id="fileInput" accept="video/*">
-      <div>فایل را اینجا بکش یا کلیک کن</div>
-      <small>فایل‌های آپلودی فقط تا بستن مرورگر فعال می‌مانند</small>
-    </label>
+  <h1>⚙️ پنل کنترل مخفی</h1>
+
+  <!-- افزودن ویدیو -->
+  <div class="box">
+    <h2>➕ افزودن ویدیو جدید</h2>
+    <label>عنوان ویدیو</label>
+    <input type="text" id="title" placeholder="مثلاً ویدیوی معرفی">
+
+    <label>نوع / منبع</label>
+    <select id="type">
+      <option value="mp4">فایل MP4 داخل گیت‌هاب (پیشنهادی - بدون فیلتر)</option>
+      <option value="aparat">لینک آپارات (بدون فیلتر)</option>
+      <option value="youtube">لینک یوتیوب (نیاز به دانلود با اکشن)</option>
+    </select>
+
+    <label>آدرس / لینک</label>
+    <input type="text" id="url" placeholder="برای MP4: videos/my-video.mp4 | برای آپارات: لینک ویدیو">
+
+    <button class="btn" id="addBtn">افزودن به لیست</button>
   </div>
-  <div class="card">
-    <h2>🎬 لیست ویدیوها</h2>
-    <div id="adminList"></div>
+
+  <!-- لیست -->
+  <div class="box">
+    <h2>📋 لیست ویدیوها</h2>
+    <div id="list"></div>
+  </div>
+
+  <!-- ذخیره‌سازی -->
+  <div class="box">
+    <h2>💾 انتشار برای همه</h2>
+    <button class="btn ghost" id="exportBtn">⬇️ دانلود فایل videos.json</button>
+    <div class="hint">
+      فایل دانلود شده را در ریشه مخزن گیت‌هاب (کنار index.html) آپلود کنید تا برای همه بازدیدکنندگان نمایش داده شود.
+    </div>
+
+    <label style="margin-top:16px">یا انتشار خودکار با توکن گیت‌هاب (اختیاری)</label>
+    <input type="text" id="ghRepo" placeholder="نام کاربری/نام مخزن: Angektor/manzar">
+    <input type="password" id="ghToken" placeholder="GitHub Token" style="margin-top:8px">
+    <button class="btn" id="pushBtn">🚀 ارسال مستقیم به گیت‌هاب</button>
   </div>
 </div>
+
 <script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const adminTitle = $('adminTitle'), adminUrl = $('adminUrl'), addUrlBtn = $('addUrlBtn'), fileInput = $('fileInput'), dropZone = $('dropZone'), adminList = $('adminList');
-  const VIDEOS_KEY = 'cinema_videos_v2', ACTIVE_KEY = 'cinema_active_v2';
-  let videos = [], activeId = localStorage.getItem(ACTIVE_KEY);
-  try { const raw = JSON.parse(localStorage.getItem(VIDEOS_KEY) || '[]'); if (Array.isArray(raw)) videos = raw; } catch (e) {}
+  const titleEl = $('title'), typeEl = $('type'), urlEl = $('url');
+  const listEl = $('list'), addBtn = $('addBtn'), exportBtn = $('exportBtn');
+  const ghRepo = $('ghRepo'), ghToken = $('ghToken'), pushBtn = $('pushBtn');
 
-  function saveVideos() { try { const persist = videos.filter(v => v.source !== 'file'); localStorage.setItem(VIDEOS_KEY, JSON.stringify(persist)); if (activeId) localStorage.setItem(ACTIVE_KEY, activeId); } catch (e) {} }
-  function genId() { return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
-  function extractYouTubeId(url) { const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; }
-  function extractAparatId(url) { const m = url.match(/aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/); return m ? m[1] : null; }
-  function parseVideoUrl(rawUrl) { const url = rawUrl.trim(); const yt = extractYouTubeId(url); if (yt) return { source:'youtube', videoId: yt, url }; const ap = extractAparatId(url); if (ap) return { source:'aparat', videoId: ap, url }; return { source:'direct', url }; }
-  function sourceLabel(v) { if (v.source === 'youtube') return 'یوتیوب'; if (v.source === 'aparat') return 'آپارات'; if (v.source === 'file') return 'فایل آپلودی'; return 'لینک مستقیم'; }
+  let videos = [];
+  let activeId = null;
 
-  function renderAdminList() {
-    adminList.innerHTML = '';
-    if (!videos.length) { adminList.innerHTML = '<div class="empty">هنوز ویدیویی اضافه نشده.</div>'; return; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('cinema_control') || '{}');
+    videos = saved.videos || [];
+    activeId = saved.activeId || (videos[0] && videos[0].id) || null;
+  } catch (e) {}
+
+  function saveLocal() {
+    localStorage.setItem('cinema_control', JSON.stringify({ videos, activeId }));
+    render();
+  }
+
+  function extractAparatId(url) {
+    const m = url.match(/aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/);
+    return m ? m[1] : null;
+  }
+
+  function extractYoutubeId(url) {
+    const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function genId() {
+    return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  addBtn.addEventListener('click', () => {
+    const title = titleEl.value.trim();
+    const type = typeEl.value;
+    const rawUrl = urlEl.value.trim();
+
+    if (!title || !rawUrl) {
+      alert('عنوان و آدرس را وارد کن!');
+      return;
+    }
+
+    let item = { id: genId(), title, type };
+
+    if (type === 'aparat') {
+      const id = extractAparatId(rawUrl) || rawUrl;
+      item.videoId = id;
+    } else if (type === 'youtube') {
+      const id = extractYoutubeId(rawUrl);
+      item.videoId = id || rawUrl;
+      item.url = rawUrl;
+    } else {
+      item.url = rawUrl;
+    }
+
+    videos.unshift(item);
+    activeId = item.id;
+    titleEl.value = '';
+    urlEl.value = '';
+    saveLocal();
+  });
+
+  function render() {
+    listEl.innerHTML = '';
+    if (!videos.length) {
+      listEl.innerHTML = '<div style="color:#888;font-size:13px">لیست خالی است.</div>';
+      return;
+    }
+
     videos.forEach(v => {
-      const row = document.createElement('div'); row.className = 'admin-item' + (v.id === activeId ? ' active' : '');
-      row.innerHTML = `<div class="admin-item-info"><div class="admin-item-title">${escapeHtml(v.title)}</div><div class="admin-item-meta"><span class="badge badge-${v.source}">${sourceLabel(v)}</span>${v.id === activeId ? '<span style="color:#fda4af">🔴 در حال پخش</span>' : ''}</div></div><div class="admin-item-actions"><button class="icon-btn play-btn">▶ پخش</button><button class="icon-btn del-btn">🗑 حذف</button></div>`;
-      row.querySelector('.play-btn').addEventListener('click', () => { activeId = v.id; saveVideos(); renderAdminList(); });
-      row.querySelector('.del-btn').addEventListener('click', () => { const idx = videos.findIndex(x => x.id === v.id); if (idx === -1) return; const removed = videos.splice(idx, 1)[0]; if (removed.source === 'file' && removed.url) { try { URL.revokeObjectURL(removed.url); } catch (e) {} } if (activeId === v.id) activeId = videos[0] ? videos[0].id : null; saveVideos(); renderAdminList(); });
-      adminList.appendChild(row);
+      const div = document.createElement('div');
+      div.className = 'item' + (v.id === activeId ? ' active' : '');
+      div.innerHTML = `
+        <div>
+          <div style="font-size:14px;font-weight:600">${v.title}</div>
+          <div style="font-size:12px;color:#888">${v.type} ${v.id === activeId ? '• 🔴 در حال پخش' : ''}</div>
+        </div>
+        <div class="actions">
+          <button class="mini play">پخش</button>
+          <button class="mini del">حذف</button>
+        </div>
+      `;
+      div.querySelector('.play').onclick = () => { activeId = v.id; saveLocal(); };
+      div.querySelector('.del').onclick = () => {
+        videos = videos.filter(x => x.id !== v.id);
+        if (activeId === v.id) activeId = videos[0] ? videos[0].id : null;
+        saveLocal();
+      };
+      listEl.appendChild(div);
     });
   }
 
-  addUrlBtn.addEventListener('click', () => {
-    const rawUrl = adminUrl.value.trim(), title = adminTitle.value.trim();
-    if (!rawUrl) { alert('❌ لطفاً لینک ویدیو را وارد کن!'); return; }
-    if (!/^https?:\/\//i.test(rawUrl)) { alert('❌ لینک باید با http یا https شروع شود!'); return; }
-    const parsed = parseVideoUrl(rawUrl);
-    const video = { id: genId(), title: title || (parsed.source === 'youtube' ? 'ویدیوی یوتیوب' : parsed.source === 'aparat' ? 'ویدیوی آپارات' : 'ویدیوی مستقیم'), source: parsed.source, videoId: parsed.videoId, url: parsed.url, createdAt: Date.now() };
-    videos.unshift(video); adminTitle.value = ''; adminUrl.value = ''; activeId = video.id; saveVideos(); renderAdminList();
+  exportBtn.addEventListener('click', () => {
+    const data = { activeId, videos };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'videos.json';
+    a.click();
   });
-  adminUrl.addEventListener('keydown', e => { if (e.key === 'Enter') addUrlBtn.click(); });
-  fileInput.addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; if (!file.type.startsWith('video/')) { alert('❌ لطفاً فقط فایل ویدیویی انتخاب کن!'); return; } const video = { id: genId(), title: file.name, source: 'file', url: URL.createObjectURL(file), createdAt: Date.now() }; videos.unshift(video); activeId = video.id; saveVideos(); renderAdminList(); e.target.value = ''; });
-  ['dragover','dragenter'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
-  ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
-  dropZone.addEventListener('drop', e => { const file = e.dataTransfer.files[0]; if (!file) return; if (!file.type.startsWith('video/')) { alert('❌ فقط فایل ویدیویی!'); return; } const video = { id: genId(), title: file.name, source: 'file', url: URL.createObjectURL(file), createdAt: Date.now() }; videos.unshift(video); activeId = video.id; saveVideos(); renderAdminList(); });
 
-  renderAdminList();
+  pushBtn.addEventListener('click', async () => {
+    const repo = ghRepo.value.trim();
+    const token = ghToken.value.trim();
+    if (!repo || !token) {
+      alert('نام مخزن و توکن گیت‌هاب را وارد کن!');
+      return;
+    }
+
+    const content = JSON.stringify({ activeId, videos }, null, 2);
+    const encoded = btoa(unescape(encodeURIComponent(content)));
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/videos.json`;
+
+    try {
+      let sha = null;
+      const getRes = await fetch(apiUrl, {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: 'Update videos.json from control panel',
+          content: encoded,
+          sha: sha || undefined
+        })
+      });
+
+      if (putRes.ok) {
+        alert('✅ با موفقیت روی گیت‌هاب منتشر شد! چند ثانیه بعد در سایت اصلی اعمال می‌شود.');
+      } else {
+        const err = await putRes.json();
+        alert('❌ خطا: ' + (err.message || 'ناموفق'));
+      }
+    } catch (e) {
+      alert('❌ خطا در ارتباط با گیت‌هاب');
+    }
+  });
+
+  render();
 })();
 </script>
 </body>
