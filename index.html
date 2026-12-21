@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سینما آنلاین | پخش ویدیو برای همه</title>
 
-<!-- فونت وزیرمتن (دو منبع برای اطمینان) -->
+<!-- فونت وزیرمتن -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
     z-index: 50;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    background: rgba(10,10,18,.72);
+    background: rgba(10,10,18,.78);
     border-bottom: 1px solid var(--border);
   }
   .topbar-inner {
@@ -162,7 +162,8 @@
     font-size: 14px;
     text-align: center;
     padding: 20px;
-    background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.12), transparent 70%), #05050a;
+    background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.14), transparent 70%), #05050a;
+    z-index: 2;
   }
   .spinner {
     width: 34px;
@@ -174,11 +175,47 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  .player-bar {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
   .player-info {
-    margin-top: 10px;
     font-size: 13px;
     color: var(--muted);
     min-height: 20px;
+  }
+  .server-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .server-pill {
+    font-size: 12px;
+    color: #cbb6ff;
+    background: rgba(139,92,246,.14);
+    border: 1px solid rgba(139,92,246,.35);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .switch-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .switch-btn:hover {
+    background: rgba(139,92,246,.25);
+    border-color: var(--accent);
   }
 
   /* ===== لیست ویدیوها ===== */
@@ -230,8 +267,10 @@
   }
   .thumb-play {
     font-size: 26px;
-    color: rgba(255,255,255,.75);
+    color: rgba(255,255,255,.78);
     text-shadow: 0 2px 12px rgba(0,0,0,.6);
+    position: relative;
+    z-index: 1;
   }
   .thumb .badge { position: absolute; top: 8px; left: 8px; z-index: 2; }
 
@@ -291,7 +330,7 @@
   .panel-card h2 {
     font-size: 16px;
     font-weight: 700;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .field-label {
     display: block;
@@ -480,13 +519,20 @@
       <span class="pulse-dot"></span>
       در حال پخش برای همه
     </div>
-    <h1 class="hero-title" id="heroTitle">هنوز ویدیویی اضافه نشده</h1>
+    <h1 class="hero-title" id="heroTitle">به سینما آنلاین خوش آمدید</h1>
     <p class="hero-sub" id="heroSub"></p>
 
     <div class="player-shell">
       <div id="playerContainer"></div>
     </div>
-    <div class="player-info" id="info"></div>
+
+    <div class="player-bar">
+      <div class="player-info" id="info"></div>
+      <div class="server-tools" id="serverTools" style="display:none">
+        <span class="server-pill" id="serverPill"></span>
+        <button class="switch-btn" id="nextServerBtn">🔄 سرور بعدی</button>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -562,6 +608,9 @@
   const dropZone        = $('dropZone');
   const exportBtn       = $('exportBtn');
   const importInput     = $('importInput');
+  const serverTools     = $('serverTools');
+  const serverPill      = $('serverPill');
+  const nextServerBtn   = $('nextServerBtn');
 
   // ===================== ذخیره‌سازی =====================
   const VIDEOS_KEY = 'cinema_videos_v1';
@@ -582,6 +631,10 @@
 
   let currentPlayingId = null;
   let playToken = 0;
+
+  // وضعیت سرورهای یوتیوب
+  let ytServerIndex = 0;
+  let currentYtVideoId = null;
 
   function saveVideos() {
     const persist = videos.filter(v => v.source !== 'file');
@@ -671,19 +724,43 @@
     }
   }
 
-  // ===================== پلیر =====================
-  // نمونه‌های Invidious (با local=true برای عبور از فیلتر)
-  const INVIDIOUS_INSTANCES = [
-    'https://invidious.f5.si',
-    'https://inv.nadeko.net',
-    'https://yewtu.be',
-    'https://invidious.nerdvpn.de',
-    'https://iv.melmac.space',
-    'https://invidious.jing.rocks'
+  // ===================== سرورهای یوتیوب =====================
+  // ترتیب: Invidious -> Piped -> دیدئو -> یوتیوب مستقیم
+  const YOUTUBE_SERVERS = [
+    {
+      name: 'Invidious (Nadeko)',
+      build: id => 'https://inv.nadeko.net/embed/' + id + '?local=true'
+    },
+    {
+      name: 'Invidious (NerdVPN)',
+      build: id => 'https://invidious.nerdvpn.de/embed/' + id + '?local=true'
+    },
+    {
+      name: 'Invidious (PrivacyRedirect)',
+      build: id => 'https://invidious.privacyredirect.com/embed/' + id + '?local=true'
+    },
+    {
+      name: 'Piped',
+      build: id => 'https://piped.video/embed/' + id
+    },
+    {
+      name: 'Piped (AdminForge)',
+      build: id => 'https://piped.adminforge.de/embed/' + id
+    },
+    {
+      name: 'دیدئو (Dideo)',
+      build: id => 'https://www.dideo.ir/embed/' + id
+    },
+    {
+      name: 'یوتیوب مستقیم (نیاز به VPN)',
+      build: id => 'https://www.youtube.com/embed/' + id + '?rel=0'
+    }
   ];
 
+  // ===================== پلیر =====================
   function clearPlayer() {
     playerContainer.innerHTML = '';
+    serverTools.style.display = 'none';
   }
 
   function showLoading(text) {
@@ -698,6 +775,7 @@
     iframe.src = src;
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
     playerContainer.innerHTML = '';
     playerContainer.appendChild(iframe);
     if (after) after();
@@ -727,10 +805,13 @@
     const token = ++playToken;
     clearPlayer();
     info.textContent = '';
+    currentYtVideoId = null;
 
     if (v.source === 'youtube') {
-      showLoading('⏳ در حال اتصال به سرور پخش...');
-      tryInvidious(v.videoId, 0, token);
+      currentYtVideoId = v.videoId;
+      ytServerIndex = 0;
+      serverTools.style.display = 'flex';
+      playYouTubeServer(v.videoId, ytServerIndex, token);
       return;
     }
 
@@ -746,30 +827,27 @@
       : '🔗 لینک مستقیم';
   }
 
-  function tryInvidious(videoId, idx, token) {
+  function playYouTubeServer(videoId, idx, token) {
     if (token !== playToken) return;
 
-    // همه نمونه‌ها تمام شد -> تلاش مستقیم (نیاز به VPN)
-    if (idx >= INVIDIOUS_INSTANCES.length) {
-      showLoading('⚠️ سرورهای واسطه جواب ندادن؛ تلاش مستقیم...');
-      mountIframe(
-        'https://www.youtube.com/embed/' + videoId,
-        token,
-        function () {
-          info.textContent = '⚠️ حالت مستقیم — در ایران معمولاً نیاز به VPN دارد';
-        }
-      );
-      return;
-    }
+    const server = YOUTUBE_SERVERS[idx];
+    serverPill.textContent = 'منبع: ' + server.name;
+    info.textContent = '📺 یوتیوب — ' + server.name;
 
-    const base = INVIDIOUS_INSTANCES[idx];
-    const url = base + '/embed/' + videoId + '?local=true';
+    showLoading('⏳ اتصال به ' + server.name + ' ...');
 
+    // iframe مخفی می‌سازیم تا اگر لود نشد به سرور بعدی برود
     const iframe = document.createElement('iframe');
-    iframe.src = url;
+    iframe.src = server.build(videoId);
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.setAttribute('allowfullscreen', '');
-    iframe.style.display = 'none';
+    iframe.style.position = 'absolute';
+    iframe.style.inset = '0';
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    iframe.style.pointerEvents = 'none';
 
     let done = false;
 
@@ -777,21 +855,50 @@
       if (done || token !== playToken) return;
       done = true;
       iframe.remove();
-      tryInvidious(videoId, idx + 1, token);
+      // برو سراغ سرور بعدی
+      if (idx + 1 < YOUTUBE_SERVERS.length) {
+        ytServerIndex = idx + 1;
+        playYouTubeServer(videoId, ytServerIndex, token);
+      } else {
+        showLoading('❌ هیچ سروری جواب نداد. لطفاً VPN را روشن کن یا از لینک مستقیم/آپارات استفاده کن.');
+      }
     }, 5000);
 
     iframe.onload = function () {
       if (done || token !== playToken) return;
       done = true;
       clearTimeout(timer);
-      iframe.style.display = 'block';
+      iframe.style.opacity = '1';
+      iframe.style.pointerEvents = 'auto';
       playerContainer.innerHTML = '';
       playerContainer.appendChild(iframe);
-      info.textContent = '📺 یوتیوب — از طریق ' + base.replace('https://', '');
     };
 
+    iframe.onerror = function () {
+      if (done || token !== playToken) return;
+      done = true;
+      clearTimeout(timer);
+      iframe.remove();
+      if (idx + 1 < YOUTUBE_SERVERS.length) {
+        ytServerIndex = idx + 1;
+        playYouTubeServer(videoId, ytServerIndex, token);
+      } else {
+        showLoading('❌ خطا در اتصال به سرورهای پخش.');
+      }
+    };
+
+    playerContainer.innerHTML = '';
     playerContainer.appendChild(iframe);
   }
+
+  // دکمه سرور بعدی
+  nextServerBtn.addEventListener('click', function () {
+    if (!currentYtVideoId) return;
+    ytServerIndex = (ytServerIndex + 1) % YOUTUBE_SERVERS.length;
+    const token = ++playToken;
+    playYouTubeServer(currentYtVideoId, ytServerIndex, token);
+    toast('تغییر سرور به: ' + YOUTUBE_SERVERS[ytServerIndex].name);
+  });
 
   function ensurePlaying(force) {
     const v = videos.find(x => x.id === activeId);
@@ -844,6 +951,7 @@
       const card = document.createElement('div');
       card.className = 'card' + (v.id === activeId ? ' active' : '');
 
+      // تصویر بندانگشتی یوتیوب (اگر بلاک بود، خودکار حذف می‌شود)
       const thumbImg = v.source === 'youtube'
         ? '<img src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" onerror="this.remove()" alt="">'
         : '';
@@ -1055,7 +1163,9 @@
         });
 
         videos = valid.map(function (v) {
-          return Object.assign({ createdAt: Date.now() }, v, { source: v.source === 'file' ? 'direct' : v.source });
+          return Object.assign({ createdAt: Date.now() }, v, {
+            source: v.source === 'file' ? 'direct' : v.source
+          });
         });
 
         activeId = (data && data.activeId && videos.find(function (v) { return v.id === data.activeId; }))
@@ -1094,7 +1204,7 @@
       ensurePlaying(false);
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    window.scrollTo(0, 0);
   }
 
   window.addEventListener('hashchange', route);
