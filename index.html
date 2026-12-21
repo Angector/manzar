@@ -3,385 +3,1108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پخش‌کننده ویدیو (MP4 + یوتیوب + آپارات)</title>
+<title>سینما آنلاین | پخش ویدیو برای همه</title>
+
+<!-- فونت وزیرمتن (دو منبع برای اطمینان) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  :root {
+    --bg: #0a0a12;
+    --panel: rgba(255,255,255,0.045);
+    --border: rgba(255,255,255,0.09);
+    --accent: #8b5cf6;
+    --accent-soft: rgba(139,92,246,.18);
+    --text: #f2f2f8;
+    --muted: #9aa0b5;
+    --radius: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
   body {
-    font-family: Tahoma, Vazirmatn, sans-serif;
-    background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background:
+      radial-gradient(1000px 600px at 85% -10%, rgba(139,92,246,.22), transparent 60%),
+      radial-gradient(800px 500px at 5% 110%, rgba(34,211,238,.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
     min-height: 100vh;
+    line-height: 1.8;
+  }
+
+  /* ===== هدر ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(10,10,18,.72);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 20px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: #fff;
+    justify-content: space-between;
+    gap: 12px;
   }
-
-  .container {
-    width: 100%;
-    max-width: 800px;
-    background: #23233a;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-  }
-
-  h1 {
-    font-size: 22px;
-    margin-bottom: 18px;
-    text-align: center;
-    color: #a78bfa;
-  }
-
-  .tabs {
+  .brand {
     display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .brand-logo { font-size: 22px; }
+  .nav {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,.05);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .nav-link {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 7px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: .2s;
+  }
+  .nav-link:hover { color: #fff; }
+  .nav-link.active {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(124,58,237,.35);
+  }
+
+  /* ===== ویوها ===== */
+  .view { max-width: 1100px; margin: 0 auto; padding: 28px 20px 70px; }
+  .view.hidden { display: none; }
+
+  /* ===== هیرو (ایونت) ===== */
+  .hero { text-align: center; margin-bottom: 46px; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
+    font-size: 13px;
+    color: #d8c8ff;
+    background: var(--accent-soft);
+    border: 1px solid rgba(139,92,246,.35);
+    padding: 6px 14px;
+    border-radius: 999px;
     margin-bottom: 16px;
-    background: #1a1a2e;
-    padding: 6px;
-    border-radius: 10px;
   }
-
-  .tab {
-    flex: 1;
-    padding: 10px;
-    text-align: center;
-    cursor: pointer;
-    border-radius: 8px;
-    background: transparent;
-    color: #bbb;
-    border: none;
-    font-family: inherit;
+  .pulse-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #f43f5e;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(244,63,94,.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(244,63,94,0); }
+    100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); }
+  }
+  .hero-title {
+    font-size: clamp(22px, 3.6vw, 34px);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    color: var(--muted);
     font-size: 14px;
-    transition: 0.2s;
+    margin-bottom: 22px;
   }
 
-  .tab.active {
-    background: #7c3aed;
-    color: #fff;
-  }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  input[type="url"], input[type="text"] {
+  /* ===== پلیر ===== */
+  .player-shell {
+    position: relative;
     width: 100%;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #3a3a55;
-    background: #1a1a2e;
-    color: #fff;
-    font-family: inherit;
-    font-size: 14px;
-    margin-bottom: 10px;
-    outline: none;
-    transition: 0.2s;
-  }
-
-  input[type="url"]:focus, input[type="text"]:focus {
-    border-color: #7c3aed;
-  }
-
-  .btn {
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    border: none;
-    background: #7c3aed;
-    color: #fff;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.2s;
-    font-weight: bold;
-  }
-
-  .btn:hover { background: #6d28d9; }
-
-  .drop-zone {
-    border: 2px dashed #3a3a55;
-    border-radius: 12px;
-    padding: 40px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: 0.2s;
-    color: #999;
-  }
-
-  .drop-zone:hover, .drop-zone.dragover {
-    border-color: #7c3aed;
-    background: #1a1a2e;
-    color: #fff;
-  }
-
-  .drop-zone input { display: none; }
-
-  .player-wrap {
-    margin-top: 18px;
+    aspect-ratio: 16 / 9;
     background: #000;
-    border-radius: 12px;
+    border-radius: 18px;
     overflow: hidden;
-    display: none;
+    border: 1px solid rgba(139,92,246,.3);
+    box-shadow:
+      0 20px 60px rgba(0,0,0,.55),
+      0 0 40px rgba(124,58,237,.15);
   }
-
-  .player-wrap.show { display: block; }
-
+  #playerContainer { position: absolute; inset: 0; }
   #playerContainer video,
   #playerContainer iframe {
     width: 100%;
+    height: 100%;
+    border: 0;
     display: block;
-    border: none;
     background: #000;
   }
-
-  #playerContainer iframe {
-    aspect-ratio: 16 / 9;
-    height: auto;
+  .player-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.12), transparent 70%), #05050a;
   }
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.12);
+    border-top-color: var(--accent);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .info {
+  .player-info {
     margin-top: 10px;
     font-size: 13px;
-    color: #888;
-    text-align: center;
+    color: var(--muted);
+    min-height: 20px;
   }
 
-  .hint {
-    font-size: 12px;
-    color: #777;
-    margin-top: 6px;
-    text-align: center;
+  /* ===== لیست ویدیوها ===== */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
   }
+  .section-title { font-size: 18px; font-weight: 700; }
 
-  .loading {
-    padding: 40px;
-    text-align: center;
-    color: #a78bfa;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139,92,246,.5);
+    box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  }
+  .card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 12px 34px rgba(124,58,237,.3);
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #241a3f, #16101f 55%, #0d1c2b);
+    overflow: hidden;
+  }
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thumb-play {
+    font-size: 26px;
+    color: rgba(255,255,255,.75);
+    text-shadow: 0 2px 12px rgba(0,0,0,.6);
+  }
+  .thumb .badge { position: absolute; top: 8px; left: 8px; z-index: 2; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.6);
+    border: 1px solid rgba(255,255,255,.15);
+    color: #ddd;
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+  }
+  .badge-youtube { border-color: rgba(244,63,94,.55); color: #ffb3c0; }
+  .badge-aparat  { border-color: rgba(251,146,60,.55); color: #ffd0a6; }
+  .badge-direct  { border-color: rgba(34,211,238,.55); color: #a8f0fb; }
+  .badge-file    { border-color: rgba(74,222,128,.55); color: #b7f7cb; }
+
+  .card-body { padding: 12px 14px 14px; }
+  .card-title {
     font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .now-playing { margin-top: 6px; font-size: 12px; color: #fda4af; }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
+
+  /* ===== پنل مدیریت ===== */
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+  .panel-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .panel-card h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .field-label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  input[type="text"], input[type="url"] {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0d0d17;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139,92,246,.18);
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 14px;
+    transition: .2s;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn.ghost {
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .divider {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 20px 0 10px;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider::before { right: 0; }
+  .divider::after { left: 0; }
+
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 26px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    transition: .2s;
+    text-align: center;
+  }
+  .drop-zone small { font-size: 11px; color: #6b7186; }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(139,92,246,.06);
+    color: #fff;
+  }
+  .drop-zone input { display: none; }
+
+  .admin-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .admin-tools .btn { margin-top: 10px; }
+
+  .admin-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255,255,255,.02);
+    margin-bottom: 10px;
+    transition: .2s;
+  }
+  .admin-item.active {
+    border-color: var(--accent);
+    background: rgba(139,92,246,.07);
+  }
+  .admin-item-title { font-size: 14px; font-weight: 600; }
+  .admin-item-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .admin-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .icon-btn {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.1); }
+  .icon-btn.play-btn { border-color: rgba(139,92,246,.5); color: #cbb6ff; }
+  .icon-btn.play-btn:hover { background: rgba(139,92,246,.18); }
+  .icon-btn.del-btn { border-color: rgba(244,63,94,.4); color: #ffb3c0; }
+  .icon-btn.del-btn:hover { background: rgba(244,63,94,.15); }
+
+  /* ===== توست ===== */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: #1c1c2b;
+    border: 1px solid rgba(139,92,246,.5);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    transition: .25s;
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  footer {
+    text-align: center;
+    color: #5c6178;
+    font-size: 12px;
+    padding: 20px;
   }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <h1>🎬 پخش‌کننده ویدیو</h1>
-
-  <div class="tabs">
-    <button class="tab active" data-tab="file">📁 آپلود فایل</button>
-    <button class="tab" data-tab="link">🔗 لینک ویدیو</button>
-  </div>
-
-  <div class="panel active" id="panel-file">
-    <label class="drop-zone" id="dropZone">
-      <input type="file" id="fileInput" accept="video/*">
-      <div>فایل ویدیو رو اینجا بکش یا کلیک کن</div>
-    </label>
-  </div>
-
-  <div class="panel" id="panel-link">
-    <input type="url" id="urlInput"
-      placeholder="لینک MP4 مستقیم، یوتیوب یا آپارات رو بذار">
-    <button class="btn" id="playUrlBtn">▶ پخش ویدیو</button>
-    <div class="hint">
-      یوتیوب: watch / youtu.be / shorts &nbsp;|&nbsp; آپارات: /v/ یا /embed/
+<!-- ===== هدر ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-logo">🎬</span>
+      <span class="brand-name">سینما آنلاین</span>
     </div>
+    <nav class="nav">
+      <a href="#home" class="nav-link active">صفحه اصلی</a>
+      <a href="#admin" class="nav-link">پنل مدیریت</a>
+    </nav>
   </div>
+</header>
 
-  <div class="player-wrap" id="playerWrap">
-    <div id="playerContainer"></div>
-    <div class="info" id="info"></div>
+<!-- ===== صفحه اصلی (ایونت) ===== -->
+<main id="view-home" class="view">
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      در حال پخش برای همه
+    </div>
+    <h1 class="hero-title" id="heroTitle">هنوز ویدیویی اضافه نشده</h1>
+    <p class="hero-sub" id="heroSub"></p>
+
+    <div class="player-shell">
+      <div id="playerContainer"></div>
+    </div>
+    <div class="player-info" id="info"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">📺 لیست ویدیوها</h2>
+    </div>
+    <div class="grid" id="playlistGrid"></div>
+  </section>
+</main>
+
+<!-- ===== پنل مدیریت ===== -->
+<main id="view-admin" class="view hidden">
+  <div class="admin-grid">
+
+    <!-- فرم افزودن -->
+    <section class="panel-card">
+      <h2>➕ افزودن ویدیو با لینک</h2>
+
+      <label class="field-label" for="adminTitle">عنوان (اختیاری)</label>
+      <input type="text" id="adminTitle" placeholder="مثلاً مراسم افتتاحیه">
+
+      <label class="field-label" for="adminUrl">لینک ویدیو</label>
+      <input type="url" id="adminUrl" placeholder="یوتیوب / آپارات / لینک مستقیم mp4">
+
+      <button class="btn" id="addUrlBtn">افزودن و پخش برای همه</button>
+
+      <div class="divider">یا</div>
+
+      <h2>📁 آپلود فایل ویدیو</h2>
+      <label class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="video/*">
+        <div>فایل را اینجا بکش یا کلیک کن</div>
+        <small>فایل‌های آپلودی فقط تا بستن مرورگر فعال می‌مانند</small>
+      </label>
+
+      <div class="admin-tools">
+        <button class="btn ghost" id="exportBtn">⬇ خروجی JSON</button>
+        <label class="btn ghost" style="text-align:center; cursor:pointer">
+          ⬆ ورود JSON
+          <input type="file" id="importInput" accept="application/json" hidden>
+        </label>
+      </div>
+    </section>
+
+    <!-- لیست -->
+    <section class="panel-card">
+      <h2>🎬 لیست ویدیوها</h2>
+      <div id="adminList"></div>
+    </section>
+
   </div>
-</div>
+</main>
+
+<footer>ساخته‌شده با ❤️ — پخش ویدیو برای همه</footer>
 
 <script>
-  // ===== تب‌ها =====
-  const tabs = document.querySelectorAll('.tab');
-  const panels = document.querySelectorAll('.panel');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      panels.forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
-    });
-  });
+(function () {
+  'use strict';
 
-  // ===== عناصر اصلی =====
-  const playerWrap = document.getElementById('playerWrap');
-  const playerContainer = document.getElementById('playerContainer');
-  const info = document.getElementById('info');
+  // ===================== عناصر =====================
+  const $ = id => document.getElementById(id);
 
-  // ===== لیست نمونه‌های Invidious =====
-  // اگه یکی کار نکرد، بعدی امتحان می‌شه
-  const INVIDIOUS_INSTANCES = [
-    'https://inv.tux.pizza',
-    'https://invidious.io.lol',
-    'https://vid.puffyan.us',
-    'https://inv.riverside.rocks',
-    'https://yewtu.be',
-    'https://invidious.privacyredirect.com'
-  ];
+  const playerContainer = $('playerContainer');
+  const info            = $('info');
+  const heroTitle       = $('heroTitle');
+  const heroSub         = $('heroSub');
+  const playlistGrid    = $('playlistGrid');
+  const adminList       = $('adminList');
+  const adminTitle      = $('adminTitle');
+  const adminUrl        = $('adminUrl');
+  const addUrlBtn       = $('addUrlBtn');
+  const fileInput       = $('fileInput');
+  const dropZone        = $('dropZone');
+  const exportBtn       = $('exportBtn');
+  const importInput     = $('importInput');
 
-  // ===== استخراج ID یوتیوب =====
+  // ===================== ذخیره‌سازی =====================
+  const VIDEOS_KEY = 'cinema_videos_v1';
+  const ACTIVE_KEY = 'cinema_active_v1';
+
+  let videos = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(VIDEOS_KEY) || '[]');
+    if (Array.isArray(raw)) {
+      videos = raw.filter(v => v && v.id && v.source && v.source !== 'file');
+    }
+  } catch (e) { videos = []; }
+
+  let activeId = localStorage.getItem(ACTIVE_KEY);
+  if (!videos.find(v => v.id === activeId)) {
+    activeId = videos[0] ? videos[0].id : null;
+  }
+
+  let currentPlayingId = null;
+  let playToken = 0;
+
+  function saveVideos() {
+    const persist = videos.filter(v => v.source !== 'file');
+    try {
+      localStorage.setItem(VIDEOS_KEY, JSON.stringify(persist));
+      if (activeId) localStorage.setItem(ACTIVE_KEY, activeId);
+      else localStorage.removeItem(ACTIVE_KEY);
+    } catch (e) { /* ignore */ }
+  }
+
+  // ===================== ابزارها =====================
+  function genId() {
+    return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function sourceLabel(v) {
+    switch (v.source) {
+      case 'youtube': return 'یوتیوب';
+      case 'aparat':  return 'آپارات';
+      case 'file':    return 'فایل آپلودی';
+      default:        return 'لینک مستقیم';
+    }
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString('fa-IR', {
+        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) { return ''; }
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    let el = $('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ===================== تشخیص لینک =====================
   function extractYouTubeId(url) {
     const regex = /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-    const match = url.match(regex);
-    return match ? match[1] : null;
+    const m = url.match(regex);
+    return m ? m[1] : null;
   }
 
-  // ===== استخراج ID آپارات =====
   function extractAparatId(url) {
     const regex = /aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/;
-    const match = url.match(regex);
-    return match ? match[1] : null;
+    const m = url.match(regex);
+    return m ? m[1] : null;
   }
 
-  // ===== تشخیص نوع لینک و پخش =====
-  function playFromUrl(rawUrl) {
+  function parseVideoUrl(rawUrl) {
     const url = rawUrl.trim();
-    if (!url) {
-      alert('❌ لطفاً لینک ویدیو رو وارد کن!');
+
+    const yt = extractYouTubeId(url);
+    if (yt) return { source: 'youtube', videoId: yt, url };
+
+    const ap = extractAparatId(url);
+    if (ap) return { source: 'aparat', videoId: ap, url };
+
+    return { source: 'direct', url };
+  }
+
+  function defaultTitle(parsed) {
+    if (parsed.source === 'youtube') return 'ویدیوی یوتیوب ' + parsed.videoId;
+    if (parsed.source === 'aparat')  return 'ویدیوی آپارات ' + parsed.videoId;
+    try {
+      const u = new URL(parsed.url);
+      const name = decodeURIComponent((u.pathname.split('/').pop() || '').trim());
+      return name || 'ویدیوی مستقیم';
+    } catch (e) {
+      return 'ویدیوی مستقیم';
+    }
+  }
+
+  // ===================== پلیر =====================
+  // نمونه‌های Invidious (با local=true برای عبور از فیلتر)
+  const INVIDIOUS_INSTANCES = [
+    'https://invidious.f5.si',
+    'https://inv.nadeko.net',
+    'https://yewtu.be',
+    'https://invidious.nerdvpn.de',
+    'https://iv.melmac.space',
+    'https://invidious.jing.rocks'
+  ];
+
+  function clearPlayer() {
+    playerContainer.innerHTML = '';
+  }
+
+  function showLoading(text) {
+    playerContainer.innerHTML =
+      '<div class="player-loading"><div class="spinner"></div><div>' +
+      escapeHtml(text) + '</div></div>';
+  }
+
+  function mountIframe(src, token, after) {
+    if (token !== playToken) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.setAttribute('allowfullscreen', '');
+    playerContainer.innerHTML = '';
+    playerContainer.appendChild(iframe);
+    if (after) after();
+  }
+
+  function mountVideo(src, token) {
+    if (token !== playToken) return;
+    const video = document.createElement('video');
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.src = src;
+
+    playerContainer.innerHTML = '';
+    playerContainer.appendChild(video);
+
+    video.play().catch(function () {});
+    video.onerror = function () {
+      if (token !== playToken) return;
+      playerContainer.innerHTML =
+        '<div class="player-loading">❌ ویدیو پخش نشد؛ لینک یا فرمت فایل را بررسی کن.</div>';
+    };
+  }
+
+  function playVideo(v) {
+    const token = ++playToken;
+    clearPlayer();
+    info.textContent = '';
+
+    if (v.source === 'youtube') {
+      showLoading('⏳ در حال اتصال به سرور پخش...');
+      tryInvidious(v.videoId, 0, token);
       return;
     }
 
-    // 1) یوتیوب
-    const ytId = extractYouTubeId(url);
-    if (ytId) {
-      playYouTube(ytId);
+    if (v.source === 'aparat') {
+      mountIframe('https://www.aparat.com/embed/' + v.videoId, token);
+      info.textContent = '📺 آپارات';
       return;
     }
 
-    // 2) آپارات
-    const aparatId = extractAparatId(url);
-    if (aparatId) {
-      playIframe(
-        `https://www.aparat.com/embed/${aparatId}`,
-        '📺 آپارات'
+    mountVideo(v.url, token);
+    info.textContent = v.source === 'file'
+      ? '📁 فایل آپلودی (فقط تا بستن مرورگر)'
+      : '🔗 لینک مستقیم';
+  }
+
+  function tryInvidious(videoId, idx, token) {
+    if (token !== playToken) return;
+
+    // همه نمونه‌ها تمام شد -> تلاش مستقیم (نیاز به VPN)
+    if (idx >= INVIDIOUS_INSTANCES.length) {
+      showLoading('⚠️ سرورهای واسطه جواب ندادن؛ تلاش مستقیم...');
+      mountIframe(
+        'https://www.youtube.com/embed/' + videoId,
+        token,
+        function () {
+          info.textContent = '⚠️ حالت مستقیم — در ایران معمولاً نیاز به VPN دارد';
+        }
       );
       return;
     }
 
-    // 3) لینک مستقیم
-    playNativeVideo(url, '🔗 لینک مستقیم');
+    const base = INVIDIOUS_INSTANCES[idx];
+    const url = base + '/embed/' + videoId + '?local=true';
+
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.style.display = 'none';
+
+    let done = false;
+
+    const timer = setTimeout(function () {
+      if (done || token !== playToken) return;
+      done = true;
+      iframe.remove();
+      tryInvidious(videoId, idx + 1, token);
+    }, 5000);
+
+    iframe.onload = function () {
+      if (done || token !== playToken) return;
+      done = true;
+      clearTimeout(timer);
+      iframe.style.display = 'block';
+      playerContainer.innerHTML = '';
+      playerContainer.appendChild(iframe);
+      info.textContent = '📺 یوتیوب — از طریق ' + base.replace('https://', '');
+    };
+
+    playerContainer.appendChild(iframe);
   }
 
-  // ===== پخش یوتیوب از طریق Invidious =====
-  function playYouTube(videoId) {
-    // حالت لودینگ
-    playerWrap.classList.add('show');
-    playerContainer.innerHTML = '<div class="loading">⏳ در حال اتصال به سرور پخش...</div>';
-    info.textContent = '📺 یوتیوب (از طریق Invidious)';
+  function ensurePlaying(force) {
+    const v = videos.find(x => x.id === activeId);
 
-    tryInstances(videoId, 0);
-  }
-
-  // ===== تلاش روی نمونه‌های مختلف =====
-  function tryInstances(videoId, index) {
-    if (index >= INVIDIOUS_INSTANCES.length) {
-      playerContainer.innerHTML = '<div class="loading">❌ هیچ‌کدوم از سرورهای پخش جواب ندادن. بعداً دوباره امتحان کن.</div>';
-      info.textContent = '❌ خطا در اتصال';
+    if (!v) {
+      currentPlayingId = null;
+      playToken++;
+      clearPlayer();
+      playerContainer.innerHTML =
+        '<div class="player-loading">' +
+          '<div style="font-size:38px">🎬</div>' +
+          '<div>هنوز ویدیویی برای پخش اضافه نشده</div>' +
+          '<button class="btn" style="width:auto; padding:9px 22px; margin-top:6px" id="goAdminBtn">➕ افزودن ویدیو</button>' +
+        '</div>';
+      const btn = $('goAdminBtn');
+      if (btn) btn.addEventListener('click', () => { location.hash = '#admin'; });
+      info.textContent = '';
       return;
     }
 
-    const base = INVIDIOUS_INSTANCES[index];
-    const embedUrl = `${base}/embed/${videoId}`;
+    if (!force && currentPlayingId === v.id) return;
+    currentPlayingId = v.id;
+    playVideo(v);
+  }
 
-    // iframe رو می‌سازیم
-    const iframe = document.createElement('iframe');
-    iframe.src = embedUrl;
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
+  // ===================== رندرها =====================
+  function renderHero() {
+    const v = videos.find(x => x.id === activeId);
 
-    // اگه لود شد، موفق
-    let loaded = false;
-    iframe.onload = () => {
-      loaded = true;
+    if (!v) {
+      heroTitle.textContent = 'به سینما آنلاین خوش آمدید';
+      heroSub.textContent = 'از پنل مدیریت یک ویدیو اضافه کن تا اینجا برای همه پخش شود.';
+      return;
+    }
+
+    heroTitle.textContent = v.title;
+    heroSub.textContent = 'منبع: ' + sourceLabel(v);
+  }
+
+  function renderPlaylist() {
+    playlistGrid.innerHTML = '';
+
+    if (!videos.length) {
+      playlistGrid.innerHTML =
+        '<div class="empty">لیست خالی است — از پنل مدیریت ویدیو اضافه کن.</div>';
+      return;
+    }
+
+    videos.forEach(function (v) {
+      const card = document.createElement('div');
+      card.className = 'card' + (v.id === activeId ? ' active' : '');
+
+      const thumbImg = v.source === 'youtube'
+        ? '<img src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" onerror="this.remove()" alt="">'
+        : '';
+
+      card.innerHTML =
+        '<div class="thumb">' +
+          thumbImg +
+          '<span class="thumb-play">▶</span>' +
+          '<span class="badge badge-' + v.source + '">' + sourceLabel(v) + '</span>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div class="card-title">' + escapeHtml(v.title) + '</div>' +
+          (v.id === activeId ? '<div class="now-playing">🔴 در حال پخش</div>' : '') +
+        '</div>';
+
+      card.addEventListener('click', function () { setActive(v.id); });
+      playlistGrid.appendChild(card);
+    });
+  }
+
+  function renderAdminList() {
+    adminList.innerHTML = '';
+
+    if (!videos.length) {
+      adminList.innerHTML =
+        '<div class="empty">هنوز ویدیویی اضافه نشده. از فرم کنار، اولین ویدیو را اضافه کن.</div>';
+      return;
+    }
+
+    videos.forEach(function (v) {
+      const row = document.createElement('div');
+      row.className = 'admin-item' + (v.id === activeId ? ' active' : '');
+
+      row.innerHTML =
+        '<div class="admin-item-info">' +
+          '<div class="admin-item-title">' + escapeHtml(v.title) + '</div>' +
+          '<div class="admin-item-meta">' +
+            '<span class="badge badge-' + v.source + '">' + sourceLabel(v) + '</span>' +
+            '<span>' + formatDate(v.createdAt) + '</span>' +
+            (v.id === activeId ? '<span style="color:#fda4af">🔴 در حال پخش</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="admin-item-actions">' +
+          '<button class="icon-btn play-btn">▶ پخش</button>' +
+          '<button class="icon-btn del-btn">🗑 حذف</button>' +
+        '</div>';
+
+      row.querySelector('.play-btn').addEventListener('click', function () {
+        setActive(v.id);
+        location.hash = '#home';
+      });
+
+      row.querySelector('.del-btn').addEventListener('click', function () {
+        deleteVideo(v.id);
+      });
+
+      adminList.appendChild(row);
+    });
+  }
+
+  function renderAll() {
+    renderHero();
+    renderPlaylist();
+    renderAdminList();
+  }
+
+  // ===================== عملیات =====================
+  function setActive(id) {
+    activeId = id;
+    saveVideos();
+    renderAll();
+    ensurePlaying(true);
+  }
+
+  function addVideoFromUrl() {
+    const rawUrl = adminUrl.value.trim();
+    const title  = adminTitle.value.trim();
+
+    if (!rawUrl) {
+      alert('❌ لطفاً لینک ویدیو را وارد کن!');
+      return;
+    }
+    if (!/^https?:\/\//i.test(rawUrl)) {
+      alert('❌ لینک باید با http یا https شروع شود!');
+      return;
+    }
+
+    const parsed = parseVideoUrl(rawUrl);
+    const video = {
+      id: genId(),
+      title: title || defaultTitle(parsed),
+      source: parsed.source,
+      videoId: parsed.videoId,
+      url: parsed.url,
+      createdAt: Date.now()
     };
 
-    // جایگزینی محتوای قبلی
-    playerContainer.innerHTML = '';
-    playerContainer.appendChild(iframe);
+    videos.unshift(video);
 
-    // بعد از 8 ثانیه اگه لود نشد، نمونه بعدی
-    setTimeout(() => {
-      if (!loaded) {
-        // پاک کردن and try next
-        playerContainer.innerHTML = '';
-        tryInstances(videoId, index + 1);
-      }
-    }, 8000);
+    adminTitle.value = '';
+    adminUrl.value = '';
+
+    activeId = video.id;
+    saveVideos();
+    renderAll();
+    ensurePlaying(true);
+    toast('ویدیو اضافه شد و در حال پخش است ✅');
   }
 
-  // ===== پخش با iframe (آپارات) =====
-  function playIframe(embedUrl, label) {
-    playerContainer.innerHTML = '';
-    const iframe = document.createElement('iframe');
-    iframe.src = embedUrl;
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    playerContainer.appendChild(iframe);
-
-    playerWrap.classList.add('show');
-    info.textContent = label;
-  }
-
-  // ===== پخش با video (فایل یا لینک مستقیم) =====
-  function playNativeVideo(src, label) {
-    playerContainer.innerHTML = '';
-    const video = document.createElement('video');
-    video.controls = true;
-    video.src = src;
-    playerContainer.appendChild(video);
-
-    playerWrap.classList.add('show');
-    info.textContent = label;
-
-    video.play().catch(() => {});
-    video.onerror = () => {
-      info.textContent = '❌ ویدیو پخش نشد. لینک یا فرمت فایل رو چک کن.';
-    };
-  }
-
-  // ===== آپلود فایل =====
-  const fileInput = document.getElementById('fileInput');
-  const dropZone = document.getElementById('dropZone');
-
-  function playFile(file) {
+  function addFileVideo(file) {
     if (!file) return;
     if (!file.type.startsWith('video/')) {
-      alert('❌ لطفاً یه فایل ویدیویی انتخاب کن!');
+      alert('❌ لطفاً فقط فایل ویدیویی انتخاب کن!');
       return;
     }
-    const url = URL.createObjectURL(file);
-    playNativeVideo(url, `📁 ${file.name}`);
+
+    const video = {
+      id: genId(),
+      title: file.name,
+      source: 'file',
+      url: URL.createObjectURL(file),
+      createdAt: Date.now()
+    };
+
+    videos.unshift(video);
+    activeId = video.id;
+    saveVideos();
+    renderAll();
+    ensurePlaying(true);
+    toast('فایل اضافه شد و در حال پخش است ✅');
   }
 
-  fileInput.addEventListener('change', e => playFile(e.target.files[0]));
+  function deleteVideo(id) {
+    const idx = videos.findIndex(function (v) { return v.id === id; });
+    if (idx === -1) return;
 
-  ['dragover','dragenter'].forEach(ev =>
-    dropZone.addEventListener(ev, e => {
+    const removed = videos.splice(idx, 1)[0];
+    if (removed.source === 'file' && removed.url) {
+      try { URL.revokeObjectURL(removed.url); } catch (e) {}
+    }
+
+    if (activeId === id) {
+      activeId = videos[0] ? videos[0].id : null;
+      currentPlayingId = null;
+    }
+
+    saveVideos();
+    renderAll();
+    ensurePlaying(true);
+    toast('ویدیو حذف شد 🗑');
+  }
+
+  // ===================== رویدادها =====================
+  addUrlBtn.addEventListener('click', addVideoFromUrl);
+  adminUrl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') addVideoFromUrl();
+  });
+
+  fileInput.addEventListener('change', function (e) {
+    addFileVideo(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  ['dragover', 'dragenter'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) {
       e.preventDefault();
       dropZone.classList.add('dragover');
-    })
-  );
-  ['dragleave','drop'].forEach(ev =>
-    dropZone.addEventListener(ev, e => {
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) {
       e.preventDefault();
       dropZone.classList.remove('dragover');
-    })
-  );
-  dropZone.addEventListener('drop', e => playFile(e.dataTransfer.files[0]));
-
-  // ===== دکمه پخش لینک =====
-  const urlInput = document.getElementById('urlInput');
-  const playUrlBtn = document.getElementById('playUrlBtn');
-
-  playUrlBtn.addEventListener('click', () => playFromUrl(urlInput.value));
-
-  urlInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') playUrlBtn.click();
+    });
   });
+  dropZone.addEventListener('drop', function (e) {
+    addFileVideo(e.dataTransfer.files[0]);
+  });
+
+  // خروجی JSON
+  exportBtn.addEventListener('click', function () {
+    const data = {
+      activeId: activeId,
+      videos: videos.filter(function (v) { return v.source !== 'file'; })
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'videos.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('فایل JSON دانلود شد ⬇');
+  });
+
+  // ورود JSON
+  importInput.addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const data = JSON.parse(reader.result);
+        const list = Array.isArray(data) ? data : data.videos;
+        if (!Array.isArray(list)) throw new Error('bad');
+
+        const valid = list.filter(function (v) {
+          return v && v.id && v.source && (v.url || v.videoId);
+        });
+
+        videos = valid.map(function (v) {
+          return Object.assign({ createdAt: Date.now() }, v, { source: v.source === 'file' ? 'direct' : v.source });
+        });
+
+        activeId = (data && data.activeId && videos.find(function (v) { return v.id === data.activeId; }))
+          ? data.activeId
+          : (videos[0] ? videos[0].id : null);
+
+        currentPlayingId = null;
+        saveVideos();
+        renderAll();
+        ensurePlaying(true);
+        toast('لیست وارد شد ✅');
+      } catch (err) {
+        alert('❌ فایل JSON معتبر نیست!');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // ===================== مسیریابی =====================
+  function route() {
+    const hash = location.hash.replace('#', '') || 'home';
+    const viewName = hash === 'admin' ? 'admin' : 'home';
+
+    document.querySelectorAll('.view').forEach(function (v) {
+      v.classList.add('hidden');
+    });
+    const target = $('view-' + viewName);
+    if (target) target.classList.remove('hidden');
+
+    document.querySelectorAll('.nav-link').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + viewName);
+    });
+
+    if (viewName === 'home') {
+      ensurePlaying(false);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+
+  window.addEventListener('hashchange', route);
+
+  // ===================== شروع =====================
+  renderAll();
+  route();
+  ensurePlaying(true);
+
+})();
 </script>
 
 </body>
