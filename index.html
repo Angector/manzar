@@ -8,105 +8,254 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0a0a12; --panel: rgba(255,255,255,0.045); --border: rgba(255,255,255,0.09);
-    --accent: #8b5cf6; --text: #f2f2f8; --muted: #9aa0b5;
+    --bg: #0a0a12;
+    --panel: rgba(255,255,255,0.045);
+    --border: rgba(255,255,255,0.09);
+    --accent: #8b5cf6;
+    --text: #f2f2f8;
+    --muted: #9aa0b5;
   }
   body {
     font-family: 'Vazirmatn', Tahoma, sans-serif;
-    background: radial-gradient(1000px 600px at 85% -10%, rgba(139,92,246,.22), transparent 60%), var(--bg);
-    color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background:
+      radial-gradient(1000px 600px at 85% -10%, rgba(139,92,246,.22), transparent 60%),
+      radial-gradient(800px 500px at 5% 110%, rgba(34,211,238,.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.8;
   }
-  .event-shell { width: 100%; max-width: 900px; text-align: center; }
-  .event-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(139,92,246,.18); border: 1px solid rgba(139,92,246,.35); padding: 6px 16px; border-radius: 999px; font-size: 13px; color: #d8c8ff; margin-bottom: 18px; }
-  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(244,63,94,.55); } 70% { box-shadow: 0 0 0 10px rgba(244,63,94,0); } 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); } }
-  .event-title { font-size: clamp(22px, 4vw, 32px); font-weight: 800; margin-bottom: 6px; }
-  .event-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
-  .player-shell { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 18px; overflow: hidden; border: 1px solid rgba(139,92,246,.3); box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 40px rgba(124,58,237,.15); }
+  .topbar {
+    text-align: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,18,.75);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 30px 20px 70px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(139,92,246,.18);
+    border: 1px solid rgba(139,92,246,.35);
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 13px; color: #d8c8ff;
+    margin-bottom: 14px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: pulse 1.5s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(244,63,94,.6); }
+    70% { box-shadow: 0 0 0 10px rgba(244,63,94,0); }
+    100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); }
+  }
+  .hero { text-align: center; margin-bottom: 32px; }
+  .hero h1 { font-size: clamp(22px, 3.6vw, 32px); font-weight: 800; margin-bottom: 6px; }
+  .hero p { color: var(--muted); font-size: 14px; }
+  .player-shell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(139,92,246,.3);
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 40px rgba(124,58,237,.15);
+    margin-top: 18px;
+  }
   #playerContainer { position: absolute; inset: 0; }
-  #playerContainer video, #playerContainer iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
-  .player-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 14px; text-align: center; padding: 20px; background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.14), transparent 70%), #05050a; z-index: 2; }
-  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.12); border-top-color: var(--accent); animation: spin .9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .player-bar { margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-  .switch-btn { padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font-family: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
-  .switch-btn:hover { background: rgba(139,92,246,.25); border-color: var(--accent); }
-  .info { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  #playerContainer video, #playerContainer iframe {
+    width: 100%; height: 100%; border: 0; display: block; background: #000;
+  }
+  .placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; color: var(--muted); font-size: 14px; text-align: center; padding: 20px;
+    background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.15), transparent 70%), #05050a;
+  }
+  .section-title { margin: 36px 0 14px; font-size: 18px; font-weight: 700; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(139,92,246,.5); }
+  .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .thumb {
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #241a3f, #16101f, #0d1c2b);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; font-size: 26px; color: rgba(255,255,255,.7);
+  }
+  .tag {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.15); color: #ddd;
+  }
+  .card-body { padding: 10px 12px 12px; }
+  .card-title { font-size: 14px; font-weight: 600; line-height: 1.5; }
 </style>
 </head>
 <body>
-<div class="event-shell">
-  <div class="event-badge"><span class="pulse-dot"></span> پخش زنده برای همه</div>
-  <h1 class="event-title" id="eventTitle">به سینما آنلاین خوش آمدید</h1>
-  <p class="event-sub" id="eventSub">در حال بارگذاری...</p>
-  <div class="player-shell"><div id="playerContainer"></div></div>
-  <div class="player-bar" id="playerBar" style="display:none">
-    <button class="switch-btn" id="directYtBtn">↗ یوتیوب مستقیم (نیاز به VPN)</button>
-    <button class="switch-btn" id="invidiousBtn">🔄 تلاش با Invidious</button>
+
+<header class="topbar">
+  <div class="brand">🎬 سینما آنلاین</div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="badge"><span class="dot"></span> در حال پخش برای همه</div>
+    <h1 id="heroTitle">در حال بارگذاری...</h1>
+    <p id="heroSub"></p>
+
+    <div class="player-shell">
+      <div id="playerContainer">
+        <div class="placeholder">
+          <div style="font-size:38px">🎬</div>
+          <div>منتظر شروع پخش باشید...</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="info" id="info"></div>
-</div>
+
+  <h2 class="section-title">📺 آرشیو ویدیوها</h2>
+  <div class="grid" id="playlistGrid"></div>
+</main>
+
 <script>
 (function () {
   'use strict';
+
   const $ = id => document.getElementById(id);
-  const playerContainer = $('playerContainer'), info = $('info'), eventTitle = $('eventTitle'), eventSub = $('eventSub'), playerBar = $('playerBar'), directYtBtn = $('directYtBtn'), invidiousBtn = $('invidiousBtn');
-  const ACTIVE_KEY = 'cinema_active_v2', VIDEOS_KEY = 'cinema_videos_v2';
-  let videos = [], activeId = localStorage.getItem(ACTIVE_KEY);
-  try { const raw = JSON.parse(localStorage.getItem(VIDEOS_KEY) || '[]'); if (Array.isArray(raw)) videos = raw; } catch (e) {}
-  let currentYtId = null;
+  const playerContainer = $('playerContainer');
+  const heroTitle = $('heroTitle');
+  const heroSub = $('heroSub');
+  const playlistGrid = $('playlistGrid');
 
-  function extractYouTubeId(url) { const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; }
-  function extractAparatId(url) { const m = url.match(/aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/); return m ? m[1] : null; }
-  function sourceLabel(v) { if (v.source === 'youtube') return 'یوتیوب'; if (v.source === 'aparat') return 'آپارات'; if (v.source === 'file') return 'فایل آپلودی'; return 'لینک مستقیم'; }
+  // مسیر فایل لیست ویدیوها در گیت‌هاب
+  const DATA_URL = 'videos.json';
 
-  const INVIDIOUS_INSTANCES = ['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://piped.video','https://piped.adminforge.de'];
-  let invIdx = 0, token = 0;
+  let videos = [];
+  let activeIndex = 0;
 
-  function clearPlayer() { playerContainer.innerHTML = ''; playerBar.style.display = 'none'; }
-  function mountIframe(src, t, after) { if (t !== token) return; const f = document.createElement('iframe'); f.src = src; f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.setAttribute('allowfullscreen',''); playerContainer.innerHTML = ''; playerContainer.appendChild(f); if (after) after(); }
-  function mountVideo(src, t) { if (t !== token) return; const v = document.createElement('video'); v.controls = true; v.autoplay = true; v.playsInline = true; v.src = src; playerContainer.innerHTML = ''; playerContainer.appendChild(v); v.play().catch(()=>{}); v.onerror = () => { if (t === token) playerContainer.innerHTML = '<div class="player-loading">❌ ویدیو پخش نشد.</div>'; }; }
-
-  function playYouTube(videoId) {
-    currentYtId = videoId;
-    playerBar.style.display = 'flex';
-    const t = ++token;
-    clearPlayer();
-    info.textContent = '⏳ در حال تلاش برای پخش...';
-    // 1) اول Invidious
-    invIdx = 0;
-    tryInvidious(videoId, invIdx, t);
-    // 2) بعد از 6 ثانیه اگر لود نشد، مستقیم
-    setTimeout(() => { if (t === token && !playerContainer.querySelector('iframe')) { info.textContent = '⚠️ سرورهای واسطه جواب ندادن؛ نیاز به VPN یا Zyrln دارد'; mountIframe('https://www.youtube.com/embed/' + videoId + '?rel=0', t, () => { info.textContent = '⚠️ یوتیوب مستقیم — در ایران نیاز به VPN یا Zyrln دارد'; }); } }, 6000);
+  function loadVideos() {
+    fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => {
+        if (!r.ok) throw new Error('no json');
+        return r.json();
+      })
+      .then(data => {
+        const list = Array.isArray(data) ? data : (data.videos || []);
+        videos = list.filter(v => v && (v.url || v.videoId));
+        if (data.activeId) {
+          const idx = videos.findIndex(v => v.id === data.activeId);
+          if (idx !== -1) activeIndex = idx;
+        }
+      })
+      .catch(() => {
+        // اگر videos.json نبود، از حافظه محلی بخوان
+        try {
+          videos = JSON.parse(localStorage.getItem('cinema_videos') || '[]');
+        } catch (e) { videos = []; }
+      })
+      .finally(() => {
+        render();
+      });
   }
 
-  function tryInvidious(videoId, idx, t) {
-    if (t !== token) return;
-    if (idx >= INVIDIOUS_INSTANCES.length) { info.textContent = '❌ هیچ سرور واسطه‌ای جواب نداد.'; return; }
-    const base = INVIDIOUS_INSTANCES[idx];
-    const url = base + '/embed/' + videoId + '?local=true';
-    const f = document.createElement('iframe'); f.src = url; f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.setAttribute('allowfullscreen',''); f.style.display = 'none';
-    let done = false;
-    const timer = setTimeout(() => { if (done || t !== token) return; done = true; f.remove(); tryInvidious(videoId, idx + 1, t); }, 4000);
-    f.onload = () => { if (done || t !== token) return; done = true; clearTimeout(timer); f.style.display = 'block'; playerContainer.innerHTML = ''; playerContainer.appendChild(f); info.textContent = '📺 یوتیوب — از طریق ' + base.replace('https://',''); };
-    playerContainer.appendChild(f);
-    setTimeout(() => { if (t === token && playerContainer.querySelector('iframe') && playerContainer.querySelector('iframe').style.display === 'none') { clearTimeout(timer); f.remove(); tryInvidious(videoId, idx + 1, t); } }, 4500);
+  function getSourceLabel(v) {
+    if (v.type === 'aparat') return 'آپارات';
+    if (v.type === 'mp4') return 'ویدیوی سایت';
+    if (v.type === 'youtube') return 'یوتیوب';
+    return 'ویدیو';
   }
 
-  function init() {
-    let v = videos.find(x => x.id === activeId) || videos[0];
-    if (!v) { eventTitle.textContent = 'به سینما آنلاین خوش آمدید'; eventSub.textContent = 'هنوز ویدیویی برای پخش تنظیم نشده.'; playerContainer.innerHTML = '<div class="player-loading"><div style="font-size:38px">🎬</div><div>منتظر شروع پخش باشید...</div></div>'; return; }
-    eventTitle.textContent = v.title; eventSub.textContent = 'منبع: ' + sourceLabel(v);
-    if (v.source === 'youtube') { playYouTube(v.videoId); return; }
-    if (v.source === 'aparat') { mountIframe('https://www.aparat.com/embed/' + v.videoId, ++token, () => { info.textContent = '📺 آپارات'; }); return; }
-    mountVideo(v.url, ++token); info.textContent = '🔗 پخش مستقیم';
+  function render() {
+    playlistGrid.innerHTML = '';
+    if (!videos.length) {
+      heroTitle.textContent = 'به سینما آنلاین خوش آمدید';
+      heroSub.textContent = 'هنوز ویدیویی برای پخش منتشر نشده است.';
+      return;
+    }
+
+    const active = videos[activeIndex] || videos[0];
+    heroTitle.textContent = active.title || 'پخش زنده';
+    heroSub.textContent = 'منبع: ' + getSourceLabel(active);
+
+    playVideo(active);
+
+    videos.forEach((v, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (idx === activeIndex ? ' active' : '');
+      card.innerHTML = `
+        <div class="thumb">
+          ▶
+          <span class="tag">${getSourceLabel(v)}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(v.title || 'بدون عنوان')}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        activeIndex = idx;
+        render();
+      });
+      playlistGrid.appendChild(card);
+    });
   }
 
-  directYtBtn.addEventListener('click', () => { if (currentYtId) { const t = ++token; clearPlayer(); mountIframe('https://www.youtube.com/embed/' + currentYtId + '?rel=0', t, () => { info.textContent = '⚠️ یوتیوب مستقیم (نیاز به VPN یا Zyrln)'; }); } });
-  invidiousBtn.addEventListener('click', () => { if (currentYtId) { const t = ++token; clearPlayer(); invIdx = 0; tryInvidious(currentYtId, invIdx, t); } });
+  function playVideo(v) {
+    playerContainer.innerHTML = '';
 
-  window.addEventListener('storage', (e) => { if (e.key === ACTIVE_KEY || e.key === VIDEOS_KEY) { try { videos = JSON.parse(localStorage.getItem(VIDEOS_KEY) || '[]'); activeId = localStorage.getItem(ACTIVE_KEY); init(); } catch (err) {} } });
-  init();
+    // ۱) فایل MP4 محلی روی گیت‌هاب (یا لینک مستقیم) — بدون هیچ فیلتری
+    if (v.type === 'mp4' || v.url) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.src = v.url;
+      playerContainer.appendChild(video);
+      return;
+    }
+
+    // ۲) کد امبد آپارات — در ایران بدون فیلتر باز می‌شود
+    if (v.type === 'aparat') {
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.aparat.com/embed/' + v.videoId;
+      iframe.setAttribute('allowfullscreen', '');
+      playerContainer.appendChild(iframe);
+      return;
+    }
+
+    // ۳) یوتیوب (فقط اگر دانلود نشده باشد و کاربر خودش VPN داشته باشد)
+    if (v.type === 'youtube') {
+      playerContainer.innerHTML = `
+        <div class="placeholder">
+          <div style="font-size:34px">📺</div>
+          <div>این ویدیو هنوز روی سرور سایت دانلود نشده است.</div>
+          <div style="font-size:12px;color:#777">مدیر سایت می‌تواند آن را از طریق اکشن گیت‌هاب بدون فیلتر منتشر کند.</div>
+        </div>`;
+      return;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+  }
+
+  loadVideos();
 })();
 </script>
 </body>
