@@ -127,7 +127,6 @@
 
   .player-wrap.show { display: block; }
 
-  /* هر دو حالت video و iframe یکسان نمایش داده شوند */
   #playerContainer video,
   #playerContainer iframe {
     width: 100%;
@@ -154,6 +153,13 @@
     margin-top: 6px;
     text-align: center;
   }
+
+  .loading {
+    padding: 40px;
+    text-align: center;
+    color: #a78bfa;
+    font-size: 14px;
+  }
 </style>
 </head>
 <body>
@@ -178,7 +184,7 @@
       placeholder="لینک MP4 مستقیم، یوتیوب یا آپارات رو بذار">
     <button class="btn" id="playUrlBtn">▶ پخش ویدیو</button>
     <div class="hint">
-      یوتیوب: لینک watch / youtu.be / shorts &nbsp;|&nbsp; آپارات: لینک /v/ یا /embed/
+      یوتیوب: watch / youtu.be / shorts &nbsp;|&nbsp; آپارات: /v/ یا /embed/
     </div>
   </div>
 
@@ -206,8 +212,18 @@
   const playerContainer = document.getElementById('playerContainer');
   const info = document.getElementById('info');
 
+  // ===== لیست نمونه‌های Invidious =====
+  // اگه یکی کار نکرد، بعدی امتحان می‌شه
+  const INVIDIOUS_INSTANCES = [
+    'https://inv.tux.pizza',
+    'https://invidious.io.lol',
+    'https://vid.puffyan.us',
+    'https://inv.riverside.rocks',
+    'https://yewtu.be',
+    'https://invidious.privacyredirect.com'
+  ];
+
   // ===== استخراج ID یوتیوب =====
-  // پوشش: watch?v=, youtu.be/, embed/, shorts/, live/
   function extractYouTubeId(url) {
     const regex = /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
     const match = url.match(regex);
@@ -215,7 +231,6 @@
   }
 
   // ===== استخراج ID آپارات =====
-  // پوشش: /v/VIDEO_ID و /embed/VIDEO_ID
   function extractAparatId(url) {
     const regex = /aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/;
     const match = url.match(regex);
@@ -233,10 +248,7 @@
     // 1) یوتیوب
     const ytId = extractYouTubeId(url);
     if (ytId) {
-      playIframe(
-        `https://www.youtube.com/embed/${ytId}`,
-        '📺 یوتیوب'
-      );
+      playYouTube(ytId);
       return;
     }
 
@@ -250,11 +262,58 @@
       return;
     }
 
-    // 3) لینک مستقیم (MP4, WebM, ...)
+    // 3) لینک مستقیم
     playNativeVideo(url, '🔗 لینک مستقیم');
   }
 
-  // ===== پخش با iframe (یوتیوب / آپارات) =====
+  // ===== پخش یوتیوب از طریق Invidious =====
+  function playYouTube(videoId) {
+    // حالت لودینگ
+    playerWrap.classList.add('show');
+    playerContainer.innerHTML = '<div class="loading">⏳ در حال اتصال به سرور پخش...</div>';
+    info.textContent = '📺 یوتیوب (از طریق Invidious)';
+
+    tryInstances(videoId, 0);
+  }
+
+  // ===== تلاش روی نمونه‌های مختلف =====
+  function tryInstances(videoId, index) {
+    if (index >= INVIDIOUS_INSTANCES.length) {
+      playerContainer.innerHTML = '<div class="loading">❌ هیچ‌کدوم از سرورهای پخش جواب ندادن. بعداً دوباره امتحان کن.</div>';
+      info.textContent = '❌ خطا در اتصال';
+      return;
+    }
+
+    const base = INVIDIOUS_INSTANCES[index];
+    const embedUrl = `${base}/embed/${videoId}`;
+
+    // iframe رو می‌سازیم
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+
+    // اگه لود شد، موفق
+    let loaded = false;
+    iframe.onload = () => {
+      loaded = true;
+    };
+
+    // جایگزینی محتوای قبلی
+    playerContainer.innerHTML = '';
+    playerContainer.appendChild(iframe);
+
+    // بعد از 8 ثانیه اگه لود نشد، نمونه بعدی
+    setTimeout(() => {
+      if (!loaded) {
+        // پاک کردن and try next
+        playerContainer.innerHTML = '';
+        tryInstances(videoId, index + 1);
+      }
+    }, 8000);
+  }
+
+  // ===== پخش با iframe (آپارات) =====
   function playIframe(embedUrl, label) {
     playerContainer.innerHTML = '';
     const iframe = document.createElement('iframe');
