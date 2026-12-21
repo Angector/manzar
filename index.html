@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پخش‌کننده ویدیو (MP4 + یوتیوب + آپارات)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Tahoma, Vazirmatn, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #fff;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 800px;
+    background: #23233a;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 18px;
+    text-align: center;
+    color: #a78bfa;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #1a1a2e;
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 8px;
+    background: transparent;
+    color: #bbb;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+
+  .tab.active {
+    background: #7c3aed;
+    color: #fff;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  input[type="url"], input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #3a3a55;
+    background: #1a1a2e;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 10px;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  input[type="url"]:focus, input[type="text"]:focus {
+    border-color: #7c3aed;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #7c3aed;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-weight: bold;
+  }
+
+  .btn:hover { background: #6d28d9; }
+
+  .drop-zone {
+    border: 2px dashed #3a3a55;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+    color: #999;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: #7c3aed;
+    background: #1a1a2e;
+    color: #fff;
+  }
+
+  .drop-zone input { display: none; }
+
+  .player-wrap {
+    margin-top: 18px;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .player-wrap.show { display: block; }
+
+  /* هر دو حالت video و iframe یکسان نمایش داده شوند */
+  #playerContainer video,
+  #playerContainer iframe {
+    width: 100%;
+    display: block;
+    border: none;
+    background: #000;
+  }
+
+  #playerContainer iframe {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+
+  .info {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #777;
+    margin-top: 6px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎬 پخش‌کننده ویدیو</h1>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="file">📁 آپلود فایل</button>
+    <button class="tab" data-tab="link">🔗 لینک ویدیو</button>
+  </div>
+
+  <div class="panel active" id="panel-file">
+    <label class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="video/*">
+      <div>فایل ویدیو رو اینجا بکش یا کلیک کن</div>
+    </label>
+  </div>
+
+  <div class="panel" id="panel-link">
+    <input type="url" id="urlInput"
+      placeholder="لینک MP4 مستقیم، یوتیوب یا آپارات رو بذار">
+    <button class="btn" id="playUrlBtn">▶ پخش ویدیو</button>
+    <div class="hint">
+      یوتیوب: لینک watch / youtu.be / shorts &nbsp;|&nbsp; آپارات: لینک /v/ یا /embed/
+    </div>
+  </div>
+
+  <div class="player-wrap" id="playerWrap">
+    <div id="playerContainer"></div>
+    <div class="info" id="info"></div>
+  </div>
+</div>
+
+<script>
+  // ===== تب‌ها =====
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ===== عناصر اصلی =====
+  const playerWrap = document.getElementById('playerWrap');
+  const playerContainer = document.getElementById('playerContainer');
+  const info = document.getElementById('info');
+
+  // ===== استخراج ID یوتیوب =====
+  // پوشش: watch?v=, youtu.be/, embed/, shorts/, live/
+  function extractYouTubeId(url) {
+    const regex = /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regex);
+    return match ? match[1] : null;
+  }
+
+  // ===== استخراج ID آپارات =====
+  // پوشش: /v/VIDEO_ID و /embed/VIDEO_ID
+  function extractAparatId(url) {
+    const regex = /aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/;
+    const match = url.match(regex);
+    return match ? match[1] : null;
+  }
+
+  // ===== تشخیص نوع لینک و پخش =====
+  function playFromUrl(rawUrl) {
+    const url = rawUrl.trim();
+    if (!url) {
+      alert('❌ لطفاً لینک ویدیو رو وارد کن!');
+      return;
+    }
+
+    // 1) یوتیوب
+    const ytId = extractYouTubeId(url);
+    if (ytId) {
+      playIframe(
+        `https://www.youtube.com/embed/${ytId}`,
+        '📺 یوتیوب'
+      );
+      return;
+    }
+
+    // 2) آپارات
+    const aparatId = extractAparatId(url);
+    if (aparatId) {
+      playIframe(
+        `https://www.aparat.com/embed/${aparatId}`,
+        '📺 آپارات'
+      );
+      return;
+    }
+
+    // 3) لینک مستقیم (MP4, WebM, ...)
+    playNativeVideo(url, '🔗 لینک مستقیم');
+  }
+
+  // ===== پخش با iframe (یوتیوب / آپارات) =====
+  function playIframe(embedUrl, label) {
+    playerContainer.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    playerContainer.appendChild(iframe);
+
+    playerWrap.classList.add('show');
+    info.textContent = label;
+  }
+
+  // ===== پخش با video (فایل یا لینک مستقیم) =====
+  function playNativeVideo(src, label) {
+    playerContainer.innerHTML = '';
+    const video = document.createElement('video');
+    video.controls = true;
+    video.src = src;
+    playerContainer.appendChild(video);
+
+    playerWrap.classList.add('show');
+    info.textContent = label;
+
+    video.play().catch(() => {});
+    video.onerror = () => {
+      info.textContent = '❌ ویدیو پخش نشد. لینک یا فرمت فایل رو چک کن.';
+    };
+  }
+
+  // ===== آپلود فایل =====
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+
+  function playFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      alert('❌ لطفاً یه فایل ویدیویی انتخاب کن!');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    playNativeVideo(url, `📁 ${file.name}`);
+  }
+
+  fileInput.addEventListener('change', e => playFile(e.target.files[0]));
+
+  ['dragover','dragenter'].forEach(ev =>
+    dropZone.addEventListener(ev, e => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    })
+  );
+  ['dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+    })
+  );
+  dropZone.addEventListener('drop', e => playFile(e.dataTransfer.files[0]));
+
+  // ===== دکمه پخش لینک =====
+  const urlInput = document.getElementById('urlInput');
+  const playUrlBtn = document.getElementById('playUrlBtn');
+
+  playUrlBtn.addEventListener('click', () => playFromUrl(urlInput.value));
+
+  urlInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') playUrlBtn.click();
+  });
+</script>
+
+</body>
+</html>
