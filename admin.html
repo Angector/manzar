@@ -8,60 +8,56 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Vazirmatn', Tahoma, sans-serif;
-    background: #07070d; color: #f1f1f7;
-    padding: 24px; line-height: 1.8;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; }
+  body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: #07070d; color: #f1f1f7; padding: 24px; line-height: 1.8; }
+  .wrap { max-width: 960px; margin: 0 auto; }
   h1 { font-size: 22px; color: #a78bfa; margin-bottom: 20px; }
-  .box {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px; padding: 20px; margin-bottom: 18px;
-  }
+  .box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
   h2 { font-size: 16px; margin-bottom: 12px; }
   label { display: block; font-size: 13px; color: #8a8fa3; margin: 12px 0 5px; }
   input, select {
-    width: 100%; padding: 11px 14px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.1);
-    background: #0c0c16; color: #fff;
-    font-family: inherit; font-size: 14px; outline: none;
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+    background: #0c0c16; color: #fff; font-family: inherit; font-size: 14px; outline: none;
   }
   input:focus, select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
   .btn {
     width: 100%; padding: 12px; border: 0; border-radius: 10px; cursor: pointer;
-    background: linear-gradient(135deg, #7c3aed, #6d28d9);
-    color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
-    margin-top: 14px; transition: 0.2s;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 700; margin-top: 14px; transition: 0.2s;
   }
   .btn:hover { filter: brightness(1.12); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.ghost { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); font-weight: 500; }
   .item {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 12px; border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 12px; margin-bottom: 8px; background: rgba(255,255,255,0.02);
+    padding: 12px; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px;
+    margin-bottom: 8px; background: rgba(255,255,255,0.02);
   }
   .item.active { border-color: #7c3aed; background: rgba(124,58,237,0.08); }
   .actions { display: flex; gap: 6px; flex-shrink: 0; }
   .mini {
     padding: 6px 12px; font-size: 12px; border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.05); color: #fff;
-    cursor: pointer; font-family: inherit;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    color: #fff; cursor: pointer; font-family: inherit;
   }
   .mini:hover { background: rgba(255,255,255,0.1); }
   .status { font-size: 13px; color: #cbb6ff; margin-top: 10px; min-height: 22px; }
   .hint { font-size: 12px; color: #666b80; margin-top: 6px; }
   .ok { color: #4ade80; }
   .err { color: #f87171; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: #a78bfa; font-size: 13px; }
+  pre {
+    background: #0c0c16; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+    padding: 12px; font-size: 11px; overflow: auto; direction: ltr; text-align: left;
+    color: #c9d1d9; margin-top: 8px; white-space: pre-wrap; word-break: break-all;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>⚙️ پنل کنترل سریع</h1>
 
+  <!-- ۱. اتصال به گیت‌هاب -->
   <div class="box">
     <h2>۱) اتصال به گیت‌هاب (فقط یک بار)</h2>
     <label>نام مخزن</label>
@@ -72,18 +68,40 @@
     <div class="status" id="setupStatus"></div>
   </div>
 
+  <!-- ۲. انتخاب روش استخراج -->
   <div class="box">
-    <h2>۲) تنظیم API استخراج لینک مستقیم</h2>
-    <label>کلید API VidKraken (رایگان)</label>
-    <input type="password" id="vidkrakenKey" placeholder="از داشبورد vidkraken.com بگیر">
-    <button class="btn ghost" id="saveApiBtn">💾 ذخیره کلید API</button>
-    <div class="hint">
-      در <a href="https://vidkraken.com/login" target="_blank" style="color:#a78bfa">vidkraken.com</a> ثبت‌نام کن و کلید رایگان بگیر.
-      این API لینک مستقیم MP4 را در ۱-۳ ثانیه برمی‌گرداند.
+    <h2>۲) روش استخراج لینک مستقیم (فقط برای یوتیوب)</h2>
+    <label>روش را انتخاب کن</label>
+    <select id="extractMethod">
+      <option value="oneapi">🇮🇷 API ایرانی one-api.ir (سریع‌ترین، بدون سرور)</option>
+      <option value="cobalt">🌐 Cobalt (خودمیزبان روی Railway/Docker)</option>
+      <option value="worker">⚡ Cloudflare Worker (رایگان، بدون فیلتر)</option>
+      <option value="embed">📺 امبد مستقیم یوتیوب (نیاز به VPN کاربر)</option>
+    </select>
+
+    <div id="oneapiFields">
+      <label>کلید API one-api.ir</label>
+      <input type="password" id="oneapiKey" placeholder="one-api-token">
+      <div class="hint">از <a href="https://one-api.ir" target="_blank" style="color:#a78bfa">one-api.ir</a> ثبت‌نام کن و شارژ کن (۵ هزار تومان کافیه).</div>
     </div>
-    <div class="status" id="apiStatus"></div>
+
+    <div id="cobaltFields" style="display:none">
+      <label>آدرس Cobalt API (مثلاً https://your-cobalt.up.railway.app)</label>
+      <input type="url" id="cobaltUrl" placeholder="https://api.cobalt.tools">
+      <label>کلید API کوبالت (اختیاری)</label>
+      <input type="password" id="cobaltKey" placeholder="Api-Key ...">
+    </div>
+
+    <div id="workerFields" style="display:none">
+      <label>آدرس Cloudflare Worker</label>
+      <input type="url" id="workerUrl" placeholder="https://your-worker.your-name.workers.dev">
+    </div>
+
+    <button class="btn ghost" id="saveMethodBtn">💾 ذخیره روش</button>
+    <div class="status" id="methodStatus"></div>
   </div>
 
+  <!-- ۳. افزودن ویدیو -->
   <div class="box">
     <h2>۳) افزودن ویدیو (سریع)</h2>
     <label>عنوان (اختیاری)</label>
@@ -94,10 +112,69 @@
     <div class="status" id="addStatus"></div>
   </div>
 
+  <!-- ۴. مدیریت ویدیوها -->
   <div class="box">
     <h2>۴) مدیریت ویدیوها</h2>
     <button class="mini" id="refreshBtn" style="margin-bottom:10px">🔄 بروزرسانی</button>
     <div id="list"></div>
+  </div>
+
+  <!-- ۵. راهنمای راه‌اندازی روش‌ها -->
+  <div class="box">
+    <h2>📚 راهنمای راه‌اندازی روش‌ها</h2>
+
+    <details>
+      <summary>🇮🇷 one-api.ir (سریع‌ترین)</summary>
+      <p style="font-size:13px;color:#8a8fa3;margin-top:8px">
+        توی <a href="https://one-api.ir" target="_blank" style="color:#a78bfa">one-api.ir</a> ثبت‌نام کن، شارژ کن (۵ هزار تومان) و کلید API رو کپی کن.
+        این روش از داخل ایران قابل دسترسه و نیازی به سرور نداره.
+      </p>
+    </details>
+
+    <details>
+      <summary>🌐 Cobalt (خودمیزبان)</summary>
+      <p style="font-size:13px;color:#8a8fa3;margin-top:8px">
+        روی <a href="https://railway.com" target="_blank" style="color:#a78bfa">Railway</a> یک سرویس جدید از ایمیج <code>ghcr.io/imputnet/cobalt</code> بساز.
+        آدرس سرویس رو بردار و اینجا بذار. نیازی به کدنویسی نداره.
+      </p>
+    </details>
+
+    <details>
+      <summary>⚡ Cloudflare Worker (رایگان)</summary>
+      <p style="font-size:13px;color:#8a8fa3;margin-top:8px">
+        توی <a href="https://dash.cloudflare.com" target="_blank" style="color:#a78bfa">dash.cloudflare.com</a> یک Worker جدید بساز و کد زیر رو داخلش بذار.
+        بعد از Deploy، آدرس Worker رو اینجا وارد کن.
+      </p>
+      <pre>import { YtdlCore } from '@ybd-project/ytdl-core/serverless';
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const videoUrl = url.searchParams.get('url');
+    if (!videoUrl) return new Response('Missing url', { status: 400 });
+    try {
+      const ytdl = new YtdlCore();
+      const info = await ytdl.getFullInfo(videoUrl);
+      const format = info.formats.find(f => f.hasVideo && f.hasAudio && f.container === 'mp4');
+      if (!format) return new Response('No MP4 format', { status: 404 });
+      return Response.json({ downloadUrl: format.url });
+    } catch (e) {
+      return new Response('Error: ' + e.message, { status: 500 });
+    }
+  }
+};</pre>
+      <p style="font-size:12px;color:#666b80;margin-top:6px">
+        ⚠️ قبل از Deploy، در تنظیمات Worker گزینه <strong>nodejs_compat</strong> را فعال کن و دستور <code>npm install @ybd-project/ytdl-core</code> را اجرا کن.
+      </p>
+    </details>
+
+    <details>
+      <summary>📺 امبد مستقیم (نیاز به VPN کاربر)</summary>
+      <p style="font-size:13px;color:#8a8fa3;margin-top:8px">
+        این روش نیازی به هیچ API یا سرور نداره. ویدیو از یوتیوب مستقیم امبد می‌شه.
+        کاربران داخل ایران برای دیدن ویدیو باید VPN یا ابزارهایی مثل Zyrln روشن کنن.
+      </p>
+    </details>
   </div>
 </div>
 
@@ -106,22 +183,36 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const repoEl = $('repo'), tokenEl = $('token'), setupBtn = $('setupBtn'), setupStatus = $('setupStatus');
-  const vidkrakenKeyEl = $('vidkrakenKey'), saveApiBtn = $('saveApiBtn'), apiStatus = $('apiStatus');
+  const extractMethodEl = $('extractMethod');
+  const oneapiKeyEl = $('oneapiKey'), cobaltUrlEl = $('cobaltUrl'), cobaltKeyEl = $('cobaltKey'), workerUrlEl = $('workerUrl');
+  const saveMethodBtn = $('saveMethodBtn'), methodStatus = $('methodStatus');
   const titleEl = $('title'), urlEl = $('url'), addBtn = $('addBtn'), addStatus = $('addStatus');
   const listEl = $('list'), refreshBtn = $('refreshBtn');
 
-  const STORE_KEY = 'fast_cinema_cfg_v1';
-  let cfg = { repo: '', branch: 'main', token: '', vidkrakenKey: '' };
+  const STORE_KEY = 'fast_cinema_cfg_v3';
+  let cfg = {
+    repo: '', branch: 'main', token: '',
+    extractMethod: 'oneapi',
+    oneapiKey: '', cobaltUrl: '', cobaltKey: '', workerUrl: ''
+  };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
 
   repoEl.value = cfg.repo || '';
   tokenEl.value = cfg.token || '';
-  vidkrakenKeyEl.value = cfg.vidkrakenKey || '';
+  extractMethodEl.value = cfg.extractMethod || 'oneapi';
+  oneapiKeyEl.value = cfg.oneapiKey || '';
+  cobaltUrlEl.value = cfg.cobaltUrl || '';
+  cobaltKeyEl.value = cfg.cobaltKey || '';
+  workerUrlEl.value = cfg.workerUrl || '';
 
   function saveCfg() {
     cfg.repo = repoEl.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
     cfg.token = tokenEl.value.trim();
-    cfg.vidkrakenKey = vidkrakenKeyEl.value.trim();
+    cfg.extractMethod = extractMethodEl.value;
+    cfg.oneapiKey = oneapiKeyEl.value.trim();
+    cfg.cobaltUrl = cobaltUrlEl.value.trim();
+    cfg.cobaltKey = cobaltKeyEl.value.trim();
+    cfg.workerUrl = workerUrlEl.value.trim();
     localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
   }
 
@@ -129,6 +220,20 @@
     el.textContent = msg;
     el.className = 'status ' + (isErr ? 'err' : 'ok');
   }
+
+  function toggleMethodFields() {
+    const m = extractMethodEl.value;
+    $('oneapiFields').style.display = m === 'oneapi' ? 'block' : 'none';
+    $('cobaltFields').style.display = m === 'cobalt' ? 'block' : 'none';
+    $('workerFields').style.display = m === 'worker' ? 'block' : 'none';
+  }
+  extractMethodEl.addEventListener('change', toggleMethodFields);
+  toggleMethodFields();
+
+  saveMethodBtn.addEventListener('click', () => {
+    saveCfg();
+    setStatus(methodStatus, '✅ روش ذخیره شد: ' + extractMethodEl.options[extractMethodEl.selectedIndex].text);
+  });
 
   function utf8ToBase64(str) {
     return btoa(unescape(encodeURIComponent(str)));
@@ -193,22 +298,13 @@
         await putFile('videos.json', JSON.stringify({ activeId: null, branch: cfg.branch, videos: [] }, null, 2), 'Init videos.json');
       }
 
-      setStatus(setupStatus, '✅ اتصال برقرار شد! حالا کلید API را ذخیره کن.');
+      setStatus(setupStatus, '✅ اتصال برقرار شد! حالا روش استخراج را انتخاب و ذخیره کن.');
       await loadList();
     } catch (err) {
       setStatus(setupStatus, '❌ ' + err.message, true);
     } finally {
       setupBtn.disabled = false;
     }
-  });
-
-  saveApiBtn.addEventListener('click', () => {
-    saveCfg();
-    if (!cfg.vidkrakenKey) {
-      setStatus(apiStatus, '❌ کلید API را وارد کن!', true);
-      return;
-    }
-    setStatus(apiStatus, '✅ کلید API ذخیره شد. از الان لینک یوتیوب در ۱-۳ ثانیه پخش می‌شود.');
   });
 
   // ===== تشخیص لینک =====
@@ -224,52 +320,96 @@
     return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
-  // ===== VidKraken API =====
-  async function getDirectMp4FromVidKraken(youtubeUrl) {
-    if (!cfg.vidkrakenKey) throw new Error('کلید API VidKraken تنظیم نشده است.');
+  // ===== روش‌های استخراج =====
 
-    const apiBase = 'https://vidkraken.com/api/v2';
+  // ۱) API ایرانی one-api.ir
+  async function getDirectMp4OneApi(youtubeUrl) {
+    if (!cfg.oneapiKey) throw new Error('کلید API one-api.ir تنظیم نشده است.');
+
+    const headers = { 'one-api-token': cfg.oneapiKey };
+
+    // مرحله اول: دریافت اطلاعات ویدیو و لیست فرمت‌ها
+    const videoId = extractYouTubeId(youtubeUrl);
+    if (!videoId) throw new Error('شناسه یوتیوب پیدا نشد.');
+
+    const infoRes = await fetch(`https://api-2.one-api.ir/youtube/v2/video/${videoId}/full`, { headers });
+    if (!infoRes.ok) {
+      const errText = await infoRes.text();
+      throw new Error('one-api.ir info error (' + infoRes.status + '): ' + errText);
+    }
+    const info = await infoRes.json();
+
+    // پیدا کردن فرمت MP4 با صدا و تصویر
+    const formats = info.formats || info.data?.formats || [];
+    const mp4 = formats.find(f => f.hasVideo && f.hasAudio && f.container === 'mp4') || formats.find(f => f.container === 'mp4');
+    if (!mp4 || !mp4.id) throw new Error('فرمت MP4 با صدا در one-api.ir پیدا نشد.');
+
+    // مرحله دوم: دریافت لینک دانلود مستقیم
+    const dlRes = await fetch(`https://api-2.one-api.ir/youtube/v2/files/download/${mp4.id}`, { headers });
+    if (!dlRes.ok) {
+      const errText = await dlRes.text();
+      throw new Error('one-api.ir download error (' + dlRes.status + '): ' + errText);
+    }
+    const dl = await dlRes.json();
+    const directUrl = dl.download_url || dl.url || dl.data?.download_url || dl.data?.url;
+    if (!directUrl) throw new Error('لینک مستقیم در پاسخ one-api.ir نبود.');
+    return directUrl;
+  }
+
+  // ۲) Cobalt (خودمیزبان)
+  async function getDirectMp4Cobalt(youtubeUrl) {
+    if (!cfg.cobaltUrl) throw new Error('آدرس Cobalt API تنظیم نشده است.');
+
     const headers = {
-      'Authorization': 'Bearer ' + cfg.vidkrakenKey,
+      'Accept': 'application/json',
       'Content-Type': 'application/json'
     };
+    if (cfg.cobaltKey) {
+      headers['Authorization'] = 'Api-Key ' + cfg.cobaltKey;
+    }
 
-    // ارسال درخواست دانلود با فرمت 720p (MP4 با صدا و تصویر ادغام‌شده)
-    const res = await fetch(apiBase + '/download', {
+    const res = await fetch(cfg.cobaltUrl.replace(/\/+$/, '') + '/', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ url: youtubeUrl, format: '720' })
+      body: JSON.stringify({
+        url: youtubeUrl,
+        videoQuality: '720',
+        downloadMode: 'auto',
+        filenameStyle: 'basic'
+      })
     });
 
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error('API error (' + res.status + '): ' + errText);
+      throw new Error('Cobalt error (' + res.status + '): ' + errText);
     }
 
-    const job = await res.json();
+    const data = await res.json();
+    if (data.url) return data.url;
+    if (data.picker && data.picker[0] && data.picker[0].url) return data.picker[0].url;
+    throw new Error('پاسخ Cobalt لینک مستقیم نداشت.');
+  }
 
-    // اگر لینک مستقیم فوراً برگشت
-    if (job.downloadUrl) return job.downloadUrl;
+  // ۳) Cloudflare Worker
+  async function getDirectMp4Worker(youtubeUrl) {
+    if (!cfg.workerUrl) throw new Error('آدرس Cloudflare Worker تنظیم نشده است.');
 
-    // در غیر این صورت، وضعیت را تا آماده شدن چک می‌کنیم (معمولاً چند ثانیه)
-    if (!job.jobId) throw new Error('پاسخ API نامعتبر است.');
-
-    const maxAttempts = 20;
-    for (let i = 0; i < maxAttempts; i++) {
-      await new Promise(r => setTimeout(r, 1500));
-      const statusRes = await fetch(apiBase + '/download/' + job.jobId, { headers });
-      if (!statusRes.ok) throw new Error('خطا در بررسی وضعیت دانلود.');
-      const status = await statusRes.json();
-
-      if (status.status === 'COMPLETED' && status.downloadUrl) {
-        return status.downloadUrl;
-      }
-      if (status.status === 'FAILED') {
-        throw new Error('دانلود ناموفق بود: ' + (status.errorCode || 'خطای ناشناخته'));
-      }
+    const res = await fetch(cfg.workerUrl.replace(/\/+$/, '') + '?url=' + encodeURIComponent(youtubeUrl));
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error('Worker error (' + res.status + '): ' + errText);
     }
 
-    throw new Error('زمان انتظار برای آماده شدن لینک به پایان رسید.');
+    const data = await res.json();
+    if (data.downloadUrl) return data.downloadUrl;
+    throw new Error('پاسخ Worker لینک مستقیم نداشت.');
+  }
+
+  // ۴) امبد مستقیم (فقط شناسه لازمه)
+  function buildYouTubeEmbed(youtubeUrl) {
+    const id = extractYouTubeId(youtubeUrl);
+    if (!id) throw new Error('شناسه یوتیوب پیدا نشد.');
+    return { type: 'youtube', videoId: id, url: 'https://www.youtube.com/embed/' + id };
   }
 
   // ===== مدیریت لیست =====
@@ -357,7 +497,7 @@
     try {
       await loadList();
 
-      // ۱) آپارات: آنی
+      // ۱) آپارات
       const aparatId = extractAparatId(rawUrl);
       if (aparatId) {
         setStatus(addStatus, '⏳ در حال اضافه کردن آپارات...');
@@ -377,11 +517,43 @@
         return;
       }
 
-      // ۲) یوتیوب: با API سریع
+      // ۲) یوتیوب
       const ytId = extractYouTubeId(rawUrl);
       if (ytId) {
-        setStatus(addStatus, '⏳ در حال گرفتن لینک مستقیم از سرور (۱-۳ ثانیه)...');
-        const directUrl = await getDirectMp4FromVidKraken(rawUrl);
+        const method = cfg.extractMethod || 'oneapi';
+
+        if (method === 'embed') {
+          setStatus(addStatus, '⏳ در حال آماده‌سازی امبد مستقیم...');
+          const result = buildYouTubeEmbed(rawUrl);
+          const id = genId();
+          currentData.videos.unshift({
+            id,
+            title: title || ('ویدیوی یوتیوب ' + ytId),
+            type: 'youtube',
+            videoId: result.videoId,
+            createdAt: Date.now()
+          });
+          currentData.activeId = id;
+          await saveList();
+          titleEl.value = ''; urlEl.value = '';
+          renderList();
+          setStatus(addStatus, '✅ ویدیو اضافه شد (امبد مستقیم — کاربران نیاز به VPN/Zyrln دارند).');
+          return;
+        }
+
+        setStatus(addStatus, '⏳ در حال استخراج لینک مستقیم با ' + method + '...');
+
+        let directUrl;
+        if (method === 'oneapi') {
+          directUrl = await getDirectMp4OneApi(rawUrl);
+        } else if (method === 'cobalt') {
+          directUrl = await getDirectMp4Cobalt(rawUrl);
+        } else if (method === 'worker') {
+          directUrl = await getDirectMp4Worker(rawUrl);
+        } else {
+          throw new Error('روش استخراج نامعتبر است.');
+        }
+
         const id = genId();
         currentData.videos.unshift({
           id,
@@ -416,7 +588,7 @@
         return;
       }
 
-      setStatus(addStatus, '❌ لینک قابل تشخیص نیست. لینک یوتیوب، آپارات یا MP4 وارد کن.', true);
+      setStatus(addStatus, '❌ لینک قابل تشخیص نیست.', true);
     } catch (err) {
       setStatus(addStatus, '❌ ' + err.message, true);
     } finally {
