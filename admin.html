@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل کنترل خودکار</title>
+<title>پنل کنترل سریع</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,36 +38,33 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>⚙️ پنل کنترل خودکار</h1>
+  <h1>⚙️ پنل کنترل سریع</h1>
 
-  <!-- ۱. راه‌اندازی -->
   <div class="box">
     <h2>۱) اتصال و راه‌اندازی خودکار روی گیت‌هاب (فقط یک بار)</h2>
     <label>نام مخزن گیت‌هاب</label>
     <input type="text" id="repo" placeholder="Angektor/manzar">
     <label>توکن گیت‌هاب (PAT با دسترسی repo و workflow)</label>
     <input type="password" id="token" placeholder="ghp_...">
-    <button class="btn" id="setupBtn">🚀 ذخیره و راه‌اندازی خودکار اکشن‌ها</button>
+    <button class="btn" id="setupBtn">🚀 ذخیره و نصب اکشن فوق‌سریع</button>
     <div class="status" id="setupStatus"></div>
-    <div class="hint">با زدن این دکمه، فایل اکشن دانلود یوتیوب و فایل videos.json خودکار در مخزن شما ساخته می‌شوند.</div>
+    <div class="hint">اگر قبلاً هم راه‌اندازی کرده‌ای، یک بار دیگر این دکمه را بزن تا نسخه‌ی سریع جایگزین شود.</div>
   </div>
 
-  <!-- ۲. افزودن لینک -->
   <div class="box">
-    <h2>۲) افزودن ویدیو با لینک (خودکار)</h2>
+    <h2>۲) افزودن ویدیو با لینک (خودکار و سریع)</h2>
     <label>عنوان (اختیاری)</label>
     <input type="text" id="title" placeholder="مثلاً مراسم افتتاحیه">
     <label>لینک ویدیو (یوتیوب / آپارات / لینک مستقیم mp4)</label>
     <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=...">
-    <button class="btn" id="addBtn">🚀 افزودن و انتشار خودکار برای همه</button>
+    <button class="btn" id="addBtn">🚀 افزودن و پخش فوری برای همه</button>
     <div class="status" id="addStatus"></div>
     <div class="hint">
-      • لینک یوتیوب/MP4: در سرور گیت‌هاب دانلود می‌شود و ۱ تا ۲ دقیقه بعد برای همه بدون فیلتر پخش می‌شود.<br>
-      • لینک آپارات: همان لحظه اضافه می‌شود.
+      • یوتیوب/MP4: با کیفیت سبک ۳۶۰p/۴۸۰p تک‌فایلی دانلود می‌شود و معمولاً ۱۰ تا ۲۰ ثانیه‌ای پخش می‌شود.<br>
+      • آپارات: همان لحظه.
     </div>
   </div>
 
-  <!-- ۳. لیست ویدیوها -->
   <div class="box">
     <h2>۳) مدیریت ویدیوهای منتشرشده</h2>
     <button class="mini" id="refreshBtn" style="margin-bottom:10px">🔄 بروزرسانی لیست</button>
@@ -75,9 +72,9 @@
   </div>
 </div>
 
-<!-- قالب فایل اکشن گیت‌هاب (بدون تداخل با جاوااسکریپت) -->
+<!-- اکشن فوق‌سریع: بدون ffmpeg، بدون پایتون، تک‌فایلی -->
 <script type="text/plain" id="workflowYaml">
-name: Auto Add Video
+name: Fast Add Video
 on:
   repository_dispatch:
     types: [add_video]
@@ -96,17 +93,16 @@ permissions:
 jobs:
   download:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - name: Install ffmpeg & yt-dlp
+
+      - name: Download yt-dlp binary (1s)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          pip install -U yt-dlp
-      - name: Download and update videos.json
+          curl -sSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+          chmod +x /usr/local/bin/yt-dlp
+
+      - name: Fast download and update videos.json
         env:
           VID_ID: ${{ github.event.client_payload.id || github.event.inputs.id }}
           VID_URL: ${{ github.event.client_payload.url || github.event.inputs.url }}
@@ -117,33 +113,24 @@ jobs:
 
           vid_id = os.environ['VID_ID']
           vid_url = os.environ['VID_URL']
-          title = os.environ.get('VID_TITLE') or 'ویدیو'
+          title = os.environ.get('VID_TITLE') or 'ویدیو جدید'
 
           os.makedirs('videos', exist_ok=True)
           out_file = f'videos/{vid_id}.mp4'
 
-          def run_dl(extra_args, outf):
-              cmd = [
-                  'yt-dlp',
-                  '--merge-output-format', 'mp4',
-                  '--remux-video', 'mp4',
-                  '--no-playlist',
-                  '--geo-bypass',
-                  '--postprocessor-args', 'ffmpeg:-movflags +faststart',
-                  '-o', outf
-              ] + extra_args + [vid_url]
-              return subprocess.run(cmd).returncode
-
-          strategies = [
-              ['-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[ext=mp4]/b'],
-              ['--extractor-args', 'youtube:player_client=android_vr,web_safari,ios,mweb', '-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b'],
-              ['--extractor-args', 'youtube:player_client=tv_embedded,web_creator', '-f', 'b[height<=720][ext=mp4]/b'],
-              ['-f', 'b[height<=480][ext=mp4]/b']
+          # فرمت‌های تک‌فایلی MP4 (بدون نیاز به ffmpeg و ادغام)
+          # 18 = 360p mp4, 22 = 720p mp4, بعدش بهترین mp4 زیر 480p
+          formats = [
+              ['-f', '18/22/best[ext=mp4][height<=480]/best[ext=mp4]'],
+              ['--extractor-args', 'youtube:player_client=android_vr,ios,web_safari,tv_embedded', '-f', '18/22/best[ext=mp4][height<=480]/best[ext=mp4]'],
+              ['--extractor-args', 'youtube:player_client=mweb,web_creator', '-f', 'best[ext=mp4][height<=480]/best[ext=mp4]']
           ]
 
           ok = False
-          for st in strategies:
-              if run_dl(st, out_file) == 0 and os.path.exists(out_file):
+          for fargs in formats:
+              cmd = ['yt-dlp', '--no-playlist', '--geo-bypass', '-o', out_file] + fargs + [vid_url]
+              r = subprocess.run(cmd)
+              if r.returncode == 0 and os.path.exists(out_file):
                   ok = True
                   break
 
@@ -151,13 +138,7 @@ jobs:
               print('Download failed')
               sys.exit(1)
 
-          # اگر فایل بزرگتر از 90MB بود، کیفیت پایین‌تر بگیر
-          if os.path.getsize(out_file) > 90 * 1024 * 1024:
-              os.remove(out_file)
-              if run_dl(['-f', 'b[height<=360][ext=mp4]/b'], out_file) != 0:
-                  sys.exit(1)
-
-          data = {'activeId': vid_id, 'videos': []}
+          data = {'activeId': vid_id, 'branch': os.environ.get('GITHUB_REF_NAME', 'main'), 'videos': []}
           if os.path.exists('videos.json'):
               try:
                   with open('videos.json', 'r', encoding='utf-8') as f:
@@ -175,16 +156,18 @@ jobs:
           })
           data['videos'] = videos
           data['activeId'] = vid_id
+          data['branch'] = os.environ.get('GITHUB_REF_NAME', 'main')
 
           with open('videos.json', 'w', encoding='utf-8') as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
           PY
-      - name: Commit and push
+
+      - name: Commit and push fast
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add videos.json videos/
-          git commit -m "Auto add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
+          git commit -m "Fast add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
           git push
 </script>
 
@@ -196,7 +179,7 @@ jobs:
   const titleEl = $('title'), urlEl = $('url'), addBtn = $('addBtn'), addStatus = $('addStatus');
   const listEl = $('list'), refreshBtn = $('refreshBtn');
 
-  const STORE_KEY = 'auto_cinema_cfg_v1';
+  const STORE_KEY = 'auto_cinema_cfg_v2';
   let cfg = { repo: '', branch: 'main', token: '' };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
 
@@ -281,25 +264,31 @@ jobs:
       cfg.branch = repoInfo.default_branch || 'main';
       localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
 
-      // ۱) ساخت فایل اکشن
-      setStatus(setupStatus, '⏳ در حال ساخت اکشن دانلود خودکار...');
+      setStatus(setupStatus, '⏳ در حال نصب اکشن سریع...');
       const yaml = document.getElementById('workflowYaml').textContent.trim() + '\n';
-      await putFile('.github/workflows/add-video.yml', yaml, 'Setup auto video workflow');
+      await putFile('.github/workflows/add-video.yml', yaml, 'Setup fast video workflow');
 
-      // ۲) ساخت videos.json اگر نبود
-      setStatus(setupStatus, '⏳ در حال ساخت فایل لیست ویدیوها...');
+      setStatus(setupStatus, '⏳ در حال آماده‌سازی videos.json...');
       const vinfo = await getFileInfo('videos.json');
       if (!vinfo) {
-        await putFile('videos.json', JSON.stringify({ activeId: null, videos: [] }, null, 2), 'Init videos.json');
+        await putFile('videos.json', JSON.stringify({ activeId: null, branch: cfg.branch, videos: [] }, null, 2), 'Init videos.json');
+      } else {
+        // اضافه کردن branch به فایل موجود
+        try {
+          const parsed = JSON.parse(vinfo.content);
+          if (!parsed.branch) {
+            parsed.branch = cfg.branch;
+            await putFile('videos.json', JSON.stringify(parsed, null, 2), 'Update branch in videos.json');
+          }
+        } catch (e) {}
       }
 
-      // ۳) ساخت پوشه videos
       const folderInfo = await getFileInfo('videos/.gitkeep');
       if (!folderInfo) {
         await putFile('videos/.gitkeep', '', 'Init videos folder');
       }
 
-      setStatus(setupStatus, '✅ همه‌چیز خودکار نصب شد! از الان فقط لینک بذار.');
+      setStatus(setupStatus, '✅ اکشن سریع نصب شد! از الان لینک بذار تا ۱۰-۲۰ ثانیه‌ای پخش بشه.');
       await loadList();
     } catch (err) {
       setStatus(setupStatus, '❌ ' + err.message, true);
@@ -308,7 +297,6 @@ jobs:
     }
   });
 
-  // ===== تشخیص لینک =====
   function extractYouTubeId(url) {
     const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
     return m ? m[1] : null;
@@ -321,16 +309,16 @@ jobs:
     return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
-  // ===== خواندن و نوشتن videos.json =====
-  let currentData = { activeId: null, videos: [] };
+  let currentData = { activeId: null, branch: 'main', videos: [] };
 
   async function loadList() {
     if (!cfg.repo || !cfg.token) return;
     try {
       const info = await getFileInfo('videos.json');
-      if (!info) { currentData = { activeId: null, videos: [] }; renderList(); return; }
+      if (!info) { currentData = { activeId: null, branch: cfg.branch, videos: [] }; renderList(); return; }
       currentData = JSON.parse(info.content);
       if (!Array.isArray(currentData.videos)) currentData.videos = [];
+      if (currentData.branch) cfg.branch = currentData.branch;
       renderList();
     } catch (e) {
       console.warn(e);
@@ -338,6 +326,7 @@ jobs:
   }
 
   async function saveList() {
+    currentData.branch = cfg.branch;
     await putFile('videos.json', JSON.stringify(currentData, null, 2), 'Update videos.json');
   }
 
@@ -389,13 +378,13 @@ jobs:
     });
   }
 
-  // ===== افزودن ویدیو =====
+  // ===== بررسی سریع هر ۱.۵ ثانیه =====
   async function pollForVideo(id, maxSec) {
     const start = Date.now();
     while (Date.now() - start < maxSec * 1000) {
-      await new Promise(r => setTimeout(r, 5000));
+      await new Promise(r => setTimeout(r, 1500));
       try {
-        const res = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/videos.json?t=${Date.now()}`);
+        const res = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/videos.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.videos) && data.videos.some(v => v.id === id)) {
@@ -404,7 +393,7 @@ jobs:
         }
       } catch (e) {}
       const sec = Math.round((Date.now() - start) / 1000);
-      setStatus(addStatus, `⏳ سرور گیت‌هاب در حال دانلود ویدیوست... (${sec} ثانیه)`);
+      setStatus(addStatus, `⏳ دانلود سریع در سرور گیت‌هاب... (${sec} ثانیه)`);
     }
     return false;
   }
@@ -424,12 +413,10 @@ jobs:
 
     addBtn.disabled = true;
     try {
-      // اطمینان از بارگذاری آخرین لیست
       await loadList();
 
       const aparatId = extractAparatId(rawUrl);
       if (aparatId) {
-        // آپارات: همان لحظه بدون دانلود
         setStatus(addStatus, '⏳ در حال اضافه کردن آپارات...');
         const id = genId();
         currentData.videos.unshift({
@@ -443,16 +430,15 @@ jobs:
         await saveList();
         titleEl.value = ''; urlEl.value = '';
         renderList();
-        setStatus(addStatus, '✅ ویدیوی آپارات اضافه شد و برای همه پخش می‌شود!');
+        setStatus(addStatus, '✅ ویدیوی آپارات اضافه شد و همان لحظه پخش می‌شود!');
         return;
       }
 
-      // یوتیوب یا لینک مستقیم: ارسال به گیت‌هاب برای دانلود خودکار
       const ytId = extractYouTubeId(rawUrl);
       const id = genId();
       const finalTitle = title || (ytId ? ('ویدیوی یوتیوب ' + ytId) : 'ویدیوی جدید');
 
-      setStatus(addStatus, '⏳ ارسال دستور دانلود خودکار به گیت‌هاب...');
+      setStatus(addStatus, '⏳ ارسال به سرور گیت‌هاب...');
       const disp = await gh(`/repos/${cfg.repo}/dispatches`, {
         method: 'POST',
         body: JSON.stringify({
@@ -466,12 +452,12 @@ jobs:
       }
 
       titleEl.value = ''; urlEl.value = '';
-      const ok = await pollForVideo(id, 240);
+      const ok = await pollForVideo(id, 180);
       if (ok) {
         await loadList();
-        setStatus(addStatus, '✅ ویدیو دانلود شد و روی سایت برای همه پخش می‌شود!');
+        setStatus(addStatus, '✅ آماده شد! الان روی سایت برای همه پخش می‌شود.');
       } else {
-        setStatus(addStatus, '⚠️ زمان انتظار تمام شد. چند لحظه بعد دکمه بروزرسانی لیست را بزن؛ اگر اضافه نشده بود، لاگ Actions گیت‌هاب را چک کن.', true);
+        setStatus(addStatus, '⚠️ کمی طول کشید. چند لحظه بعد بروزرسانی لیست را بزن.', true);
       }
     } catch (err) {
       setStatus(addStatus, '❌ ' + err.message, true);
@@ -482,9 +468,7 @@ jobs:
 
   refreshBtn.addEventListener('click', loadList);
 
-  if (cfg.repo && cfg.token) {
-    loadList();
-  }
+  if (cfg.repo && cfg.token) loadList();
 })();
 </script>
 </body>
