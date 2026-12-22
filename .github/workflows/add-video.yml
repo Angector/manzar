@@ -1,0 +1,109 @@
+name: Auto Add Video
+on:
+  repository_dispatch:
+    types: [add_video]
+  workflow_dispatch:
+    inputs:
+      id:
+        required: true
+      url:
+        required: true
+      title:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install ffmpeg & yt-dlp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install -U yt-dlp
+      - name: Download and update videos.json
+        env:
+          VID_ID: ${{ github.event.client_payload.id || github.event.inputs.id }}
+          VID_URL: ${{ github.event.client_payload.url || github.event.inputs.url }}
+          VID_TITLE: ${{ github.event.client_payload.title || github.event.inputs.title }}
+        run: |
+          python3 - <<'PY'
+          import os, json, subprocess, sys, time
+
+          vid_id = os.environ['VID_ID']
+          vid_url = os.environ['VID_URL']
+          title = os.environ.get('VID_TITLE') or 'ویدیو'
+
+          os.makedirs('videos', exist_ok=True)
+          out_file = f'videos/{vid_id}.mp4'
+
+          def run_dl(extra_args, outf):
+              cmd = [
+                  'yt-dlp',
+                  '--merge-output-format', 'mp4',
+                  '--remux-video', 'mp4',
+                  '--no-playlist',
+                  '--geo-bypass',
+                  '--postprocessor-args', 'ffmpeg:-movflags +faststart',
+                  '-o', outf
+              ] + extra_args + [vid_url]
+              return subprocess.run(cmd).returncode
+
+          strategies = [
+              ['-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[ext=mp4]/b'],
+              ['--extractor-args', 'youtube:player_client=android_vr,web_safari,ios,mweb', '-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b'],
+              ['--extractor-args', 'youtube:player_client=tv_embedded,web_creator', '-f', 'b[height<=720][ext=mp4]/b'],
+              ['-f', 'b[height<=480][ext=mp4]/b']
+          ]
+
+          ok = False
+          for st in strategies:
+              if run_dl(st, out_file) == 0 and os.path.exists(out_file):
+                  ok = True
+                  break
+
+          if not ok or not os.path.exists(out_file):
+              print('Download failed')
+              sys.exit(1)
+
+          # اگر فایل بزرگتر از 90MB بود، کیفیت پایین‌تر بگیر
+          if os.path.getsize(out_file) > 90 * 1024 * 1024:
+              os.remove(out_file)
+              if run_dl(['-f', 'b[height<=360][ext=mp4]/b'], out_file) != 0:
+                  sys.exit(1)
+
+          data = {'activeId': vid_id, 'videos': []}
+          if os.path.exists('videos.json'):
+              try:
+                  with open('videos.json', 'r', encoding='utf-8') as f:
+                      data = json.load(f)
+              except Exception:
+                  pass
+
+          videos = [v for v in data.get('videos', []) if v.get('id') != vid_id]
+          videos.insert(0, {
+              'id': vid_id,
+              'title': title,
+              'type': 'mp4',
+              'url': out_file,
+              'createdAt': int(time.time() * 1000)
+          })
+          data['videos'] = videos
+          data['activeId'] = vid_id
+
+          with open('videos.json', 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json videos/
+          git commit -m "Auto add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
+          git push
