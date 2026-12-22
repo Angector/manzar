@@ -8,13 +8,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #07070d;
-    --surface: rgba(255,255,255,0.03);
-    --border: rgba(255,255,255,0.07);
-    --accent: #7c3aed;
-    --accent-glow: rgba(124,58,237,0.35);
-    --text: #f1f1f7;
-    --muted: #8a8fa3;
+    --bg: #07070d; --surface: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.07);
+    --accent: #7c3aed; --accent-glow: rgba(124,58,237,0.35);
+    --text: #f1f1f7; --muted: #8a8fa3;
   }
   body {
     font-family: 'Vazirmatn', Tahoma, sans-serif;
@@ -22,18 +18,13 @@
       radial-gradient(1200px 700px at 80% -20%, rgba(124,58,237,0.18), transparent 55%),
       radial-gradient(900px 600px at 10% 120%, rgba(34,211,238,0.1), transparent 55%),
       var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.8;
+    color: var(--text); min-height: 100vh; line-height: 1.8;
     -webkit-font-smoothing: antialiased;
   }
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 28px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(7,7,13,0.8);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    padding: 16px 28px; border-bottom: 1px solid var(--border);
+    background: rgba(7,7,13,0.8); backdrop-filter: blur(16px);
     position: sticky; top: 0; z-index: 20;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
@@ -44,63 +35,46 @@
     font-size: 17px; box-shadow: 0 0 20px var(--accent-glow);
   }
   .live-pill {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 12px; color: #fda4af;
-    background: rgba(244,63,94,0.12);
-    border: 1px solid rgba(244,63,94,0.3);
+    display: flex; align-items: center; gap: 7px; font-size: 12px; color: #fda4af;
+    background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.3);
     padding: 5px 12px; border-radius: 999px;
   }
   .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #f43f5e; animation: pulse 1.5s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
-
   .hero { text-align: center; margin-bottom: 36px; }
   .hero h1 {
-    font-size: clamp(24px, 4vw, 38px); font-weight: 800;
-    letter-spacing: -0.5px; margin-bottom: 8px;
+    font-size: clamp(24px, 4vw, 38px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px;
     background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .hero p { color: var(--muted); font-size: 14px; }
 
   .player-frame {
-    position: relative;
-    width: 100%; aspect-ratio: 16 / 9;
-    background: #000;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid rgba(124,58,237,0.35);
+    position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+    border-radius: 20px; overflow: hidden; border: 1px solid rgba(124,58,237,0.35);
     box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 60px rgba(124,58,237,0.12);
     margin-top: 20px;
   }
   #playerContainer { position: absolute; inset: 0; }
-  #playerContainer video,
-  #playerContainer iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  #playerContainer video, #playerContainer iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
 
   .empty-state {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 12px; color: var(--muted); font-size: 14px; text-align: center; padding: 24px;
     background: radial-gradient(circle at 50% 40%, rgba(124,58,237,0.12), transparent 70%), #030308;
   }
   .empty-state .emoji { font-size: 42px; opacity: 0.8; }
 
-  .section-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin: 42px 0 16px;
-  }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin: 42px 0 16px; }
   .section-title { font-size: 17px; font-weight: 700; }
   .section-count { font-size: 12px; color: var(--muted); background: var(--surface); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
   .card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.5); box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
   .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 14px 40px var(--accent-glow); }
@@ -111,10 +85,8 @@
   }
   .thumb-icon { font-size: 28px; opacity: 0.75; }
   .thumb-badge {
-    position: absolute; top: 10px; right: 10px;
-    font-size: 11px; padding: 3px 9px; border-radius: 999px;
-    background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15);
-    color: #e5e7eb; backdrop-filter: blur(6px);
+    position: absolute; top: 10px; right: 10px; font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15); color: #e5e7eb; backdrop-filter: blur(6px);
   }
   .card-body { padding: 12px 14px 14px; }
   .card-title {
@@ -122,7 +94,6 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .card-now { font-size: 12px; color: #fda4af; margin-top: 6px; }
-
   footer { text-align: center; color: #4b5065; font-size: 12px; padding: 24px; }
 </style>
 </head>
@@ -140,7 +111,6 @@
   <div class="hero">
     <h1 id="heroTitle">در حال بارگذاری...</h1>
     <p id="heroSub">لطفاً صبر کنید</p>
-
     <div class="player-frame">
       <div id="playerContainer">
         <div class="empty-state">
@@ -150,7 +120,6 @@
       </div>
     </div>
   </div>
-
   <div class="section-header">
     <h2 class="section-title">📺 آرشیو ویدیوها</h2>
     <span class="section-count" id="videoCount">۰ ویدیو</span>
@@ -244,9 +213,7 @@
     }
     if (v.type === 'mp4' && v.url) {
       const video = document.createElement('video');
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
+      video.controls = true; video.autoplay = true; video.playsInline = true;
       video.setAttribute('playsinline', '');
       video.src = v.url;
       playerContainer.innerHTML = '';
