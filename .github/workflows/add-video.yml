@@ -1,4 +1,4 @@
-name: Auto Add Video
+name: Fast Add Video
 on:
   repository_dispatch:
     types: [add_video]
@@ -17,17 +17,16 @@ permissions:
 jobs:
   download:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - name: Install ffmpeg & yt-dlp
+
+      - name: Download yt-dlp binary (1s)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          pip install -U yt-dlp
-      - name: Download and update videos.json
+          curl -sSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+          chmod +x /usr/local/bin/yt-dlp
+
+      - name: Fast download and update videos.json
         env:
           VID_ID: ${{ github.event.client_payload.id || github.event.inputs.id }}
           VID_URL: ${{ github.event.client_payload.url || github.event.inputs.url }}
@@ -38,33 +37,24 @@ jobs:
 
           vid_id = os.environ['VID_ID']
           vid_url = os.environ['VID_URL']
-          title = os.environ.get('VID_TITLE') or 'ویدیو'
+          title = os.environ.get('VID_TITLE') or 'ویدیو جدید'
 
           os.makedirs('videos', exist_ok=True)
           out_file = f'videos/{vid_id}.mp4'
 
-          def run_dl(extra_args, outf):
-              cmd = [
-                  'yt-dlp',
-                  '--merge-output-format', 'mp4',
-                  '--remux-video', 'mp4',
-                  '--no-playlist',
-                  '--geo-bypass',
-                  '--postprocessor-args', 'ffmpeg:-movflags +faststart',
-                  '-o', outf
-              ] + extra_args + [vid_url]
-              return subprocess.run(cmd).returncode
-
-          strategies = [
-              ['-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[ext=mp4]/b'],
-              ['--extractor-args', 'youtube:player_client=android_vr,web_safari,ios,mweb', '-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b'],
-              ['--extractor-args', 'youtube:player_client=tv_embedded,web_creator', '-f', 'b[height<=720][ext=mp4]/b'],
-              ['-f', 'b[height<=480][ext=mp4]/b']
+          # فرمت‌های تک‌فایلی MP4 (بدون نیاز به ffmpeg و ادغام)
+          # 18 = 360p mp4, 22 = 720p mp4, بعدش بهترین mp4 زیر 480p
+          formats = [
+              ['-f', '18/22/best[ext=mp4][height<=480]/best[ext=mp4]'],
+              ['--extractor-args', 'youtube:player_client=android_vr,ios,web_safari,tv_embedded', '-f', '18/22/best[ext=mp4][height<=480]/best[ext=mp4]'],
+              ['--extractor-args', 'youtube:player_client=mweb,web_creator', '-f', 'best[ext=mp4][height<=480]/best[ext=mp4]']
           ]
 
           ok = False
-          for st in strategies:
-              if run_dl(st, out_file) == 0 and os.path.exists(out_file):
+          for fargs in formats:
+              cmd = ['yt-dlp', '--no-playlist', '--geo-bypass', '-o', out_file] + fargs + [vid_url]
+              r = subprocess.run(cmd)
+              if r.returncode == 0 and os.path.exists(out_file):
                   ok = True
                   break
 
@@ -72,13 +62,7 @@ jobs:
               print('Download failed')
               sys.exit(1)
 
-          # اگر فایل بزرگتر از 90MB بود، کیفیت پایین‌تر بگیر
-          if os.path.getsize(out_file) > 90 * 1024 * 1024:
-              os.remove(out_file)
-              if run_dl(['-f', 'b[height<=360][ext=mp4]/b'], out_file) != 0:
-                  sys.exit(1)
-
-          data = {'activeId': vid_id, 'videos': []}
+          data = {'activeId': vid_id, 'branch': os.environ.get('GITHUB_REF_NAME', 'main'), 'videos': []}
           if os.path.exists('videos.json'):
               try:
                   with open('videos.json', 'r', encoding='utf-8') as f:
@@ -96,14 +80,16 @@ jobs:
           })
           data['videos'] = videos
           data['activeId'] = vid_id
+          data['branch'] = os.environ.get('GITHUB_REF_NAME', 'main')
 
           with open('videos.json', 'w', encoding='utf-8') as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
           PY
-      - name: Commit and push
+
+      - name: Commit and push fast
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add videos.json videos/
-          git commit -m "Auto add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
+          git commit -m "Fast add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
           git push
