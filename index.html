@@ -90,38 +90,82 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const playerContainer = $('playerContainer'), heroTitle = $('heroTitle'), heroSub = $('heroSub'), playlistGrid = $('playlistGrid');
-  let videos = [], activeIndex = 0, lastSig = '';
+
+  let videos = [], activeIndex = 0, lastSig = '', branch = 'main';
+  let rawBase = '';
+
+  // تشخیص آدرس خام گیت‌هاب برای پخش فوری بدون انتظار برای بیلد Pages
+  if (location.hostname.endsWith('.github.io')) {
+    const user = location.hostname.split('.')[0];
+    const parts = location.pathname.split('/').filter(Boolean);
+    const repo = parts[0] || (user + '.github.io');
+    rawBase = `https://raw.githubusercontent.com/${user}/${repo}/`;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   function sourceLabel(v) {
     if (v.type === 'aparat') return 'آپارات';
-    if (v.type === 'mp4') return 'پخش مستقیم سایت';
+    if (v.type === 'mp4') return 'پخش مستقیم';
     return 'یوتیوب';
   }
 
-  function loadVideos(force) {
-    fetch('videos.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-      .then(data => {
-        const list = Array.isArray(data) ? data : (data.videos || []);
-        videos = list.filter(v => v && (v.url || v.videoId));
-        if (data.activeId) {
-          const idx = videos.findIndex(v => v.id === data.activeId);
-          if (idx !== -1) activeIndex = idx;
-        }
-        const sig = JSON.stringify(videos) + '|' + activeIndex;
-        if (!force && sig === lastSig) return;
-        lastSig = sig;
-        render();
-      })
-      .catch(() => {
-        if (!videos.length) {
-          heroTitle.textContent = 'به سینما آنلاین خوش آمدید';
-          heroSub.textContent = 'هنوز ویدیویی منتشر نشده است.';
-        }
-      });
+  async function fetchJsonFast() {
+    const urls = [];
+    if (rawBase) urls.push(rawBase + branch + '/videos.json?t=' + Date.now());
+    urls.push('videos.json?t=' + Date.now());
+    if (rawBase) urls.push(`https://cdn.jsdelivr.net/gh/${rawBase.replace('https://raw.githubusercontent.com/','').replace(/\/$/,'')}@${branch}/videos.json?t=` + Date.now());
+
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function loadVideos(force) {
+    const data = await fetchJsonFast();
+    if (!data) {
+      if (!videos.length) {
+        heroTitle.textContent = 'به سینما آنلاین خوش آمدید';
+        heroSub.textContent = 'هنوز ویدیویی منتشر نشده است.';
+      }
+      return;
+    }
+
+    if (data.branch && data.branch !== branch) {
+      branch = data.branch;
+      // دوباره با برنچ درست تلاش می‌کنیم
+      if (rawBase) setTimeout(() => loadVideos(force), 200);
+    }
+
+    const list = Array.isArray(data) ? data : (data.videos || []);
+    videos = list.filter(v => v && (v.url || v.videoId));
+    if (data.activeId) {
+      const idx = videos.findIndex(v => v.id === data.activeId);
+      if (idx !== -1) activeIndex = idx;
+    }
+    const sig = JSON.stringify(videos) + '|' + activeIndex;
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+    render();
+  }
+
+  function attachVideoWithFallback(video, candidates) {
+    let i = 0;
+    video.src = candidates[0];
+    video.onerror = () => {
+      i++;
+      if (i < candidates.length) {
+        video.src = candidates[i];
+        video.load();
+        video.play().catch(() => {});
+      }
+    };
+    video.play().catch(() => {});
   }
 
   function playVideo(v) {
@@ -135,10 +179,27 @@
     }
     if (v.type === 'mp4' && v.url) {
       const video = document.createElement('video');
-      video.controls = true; video.autoplay = true; video.playsInline = true;
-      video.src = v.url;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+
+      const candidates = [];
+      // ۱) مستقیم از raw گیت‌هاب (سریع‌ترین، بدون انتظار برای Pages)
+      if (rawBase && !/^https?:\/\//i.test(v.url)) {
+        candidates.push(rawBase + branch + '/' + v.url.replace(/^\/+/, '') + '?t=' + (v.createdAt || Date.now()));
+      }
+      // ۲) مسیر نسبی روی GitHub Pages
+      candidates.push(v.url);
+      // ۳) jsDelivr (پشتیبان)
+      if (rawBase && !/^https?:\/\//i.test(v.url)) {
+        const jdPath = rawBase.replace('https://raw.githubusercontent.com/', '').replace(/\/$/, '');
+        candidates.push(`https://cdn.jsdelivr.net/gh/${jdPath}@${branch}/${v.url.replace(/^\/+/, '')}`);
+      }
+
       playerContainer.innerHTML = '';
       playerContainer.appendChild(video);
+      attachVideoWithFallback(video, candidates);
       return;
     }
     if (v.type === 'youtube' && v.videoId) {
@@ -178,7 +239,8 @@
   }
 
   loadVideos(true);
-  setInterval(() => loadVideos(false), 15000);
+  // هر ۳ ثانیه چک می‌کند تا ویدیوی جدید سریع بیاد
+  setInterval(() => loadVideos(false), 3000);
 })();
 </script>
 </body>
