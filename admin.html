@@ -4,248 +4,487 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل کنترل</title>
+<title>پنل کنترل خودکار</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Vazirmatn', Tahoma, sans-serif;
-    background: #0a0a12; color: #f2f2f8; padding: 24px; line-height: 1.8;
-  }
-  .wrap { max-width: 850px; margin: 0 auto; }
-  h1 { font-size: 20px; color: #a78bfa; margin-bottom: 18px; }
-  .box {
-    background: rgba(255,255,255,.045);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 18px;
-  }
-  h2 { font-size: 16px; margin-bottom: 12px; }
+  body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: #0a0a12; color: #f2f2f8; padding: 20px; line-height: 1.8; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 20px; color: #a78bfa; margin-bottom: 16px; }
+  .box { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin-bottom: 10px; }
   label { display: block; font-size: 13px; color: #9aa0b5; margin: 10px 0 4px; }
-  input, select {
-    width: 100%; padding: 10px 12px; border-radius: 9px;
-    border: 1px solid rgba(255,255,255,.12); background: #0d0d17; color: #fff;
-    font-family: inherit; font-size: 14px; outline: none;
+  input {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12);
+    background: #0d0d17; color: #fff; font-family: inherit; font-size: 14px; outline: none;
   }
+  input:focus { border-color: #8b5cf6; }
   .btn {
-    width: 100%; padding: 11px; border: 0; border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #6d28d9);
-    color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
-    cursor: pointer; margin-top: 12px;
+    width: 100%; padding: 11px; border: 0; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 700; margin-top: 12px; transition: .2s;
   }
-  .btn.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
-  .item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 10px 12px; border: 1px solid rgba(255,255,255,.09);
-    border-radius: 10px; margin-bottom: 8px; background: rgba(255,255,255,.02);
-  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; margin-bottom: 8px; background: rgba(255,255,255,.02); }
   .item.active { border-color: #8b5cf6; background: rgba(139,92,246,.1); }
-  .actions { display: flex; gap: 6px; }
-  .mini {
-    padding: 5px 10px; font-size: 12px; border-radius: 7px;
-    border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06);
-    color: #fff; cursor: pointer; font-family: inherit;
-  }
+  .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini { padding: 5px 10px; font-size: 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; font-family: inherit; }
+  .status { font-size: 13px; color: #cbb6ff; margin-top: 10px; min-height: 22px; }
   .hint { font-size: 12px; color: #888; margin-top: 6px; }
+  .ok { color: #4ade80; }
+  .err { color: #f87171; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>⚙️ پنل کنترل مخفی</h1>
+  <h1>⚙️ پنل کنترل خودکار</h1>
 
-  <!-- افزودن ویدیو -->
+  <!-- ۱. راه‌اندازی -->
   <div class="box">
-    <h2>➕ افزودن ویدیو جدید</h2>
-    <label>عنوان ویدیو</label>
-    <input type="text" id="title" placeholder="مثلاً ویدیوی معرفی">
-
-    <label>نوع / منبع</label>
-    <select id="type">
-      <option value="mp4">فایل MP4 داخل گیت‌هاب (پیشنهادی - بدون فیلتر)</option>
-      <option value="aparat">لینک آپارات (بدون فیلتر)</option>
-      <option value="youtube">لینک یوتیوب (نیاز به دانلود با اکشن)</option>
-    </select>
-
-    <label>آدرس / لینک</label>
-    <input type="text" id="url" placeholder="برای MP4: videos/my-video.mp4 | برای آپارات: لینک ویدیو">
-
-    <button class="btn" id="addBtn">افزودن به لیست</button>
+    <h2>۱) اتصال و راه‌اندازی خودکار روی گیت‌هاب (فقط یک بار)</h2>
+    <label>نام مخزن گیت‌هاب</label>
+    <input type="text" id="repo" placeholder="Angektor/manzar">
+    <label>توکن گیت‌هاب (PAT با دسترسی repo و workflow)</label>
+    <input type="password" id="token" placeholder="ghp_...">
+    <button class="btn" id="setupBtn">🚀 ذخیره و راه‌اندازی خودکار اکشن‌ها</button>
+    <div class="status" id="setupStatus"></div>
+    <div class="hint">با زدن این دکمه، فایل اکشن دانلود یوتیوب و فایل videos.json خودکار در مخزن شما ساخته می‌شوند.</div>
   </div>
 
-  <!-- لیست -->
+  <!-- ۲. افزودن لینک -->
   <div class="box">
-    <h2>📋 لیست ویدیوها</h2>
+    <h2>۲) افزودن ویدیو با لینک (خودکار)</h2>
+    <label>عنوان (اختیاری)</label>
+    <input type="text" id="title" placeholder="مثلاً مراسم افتتاحیه">
+    <label>لینک ویدیو (یوتیوب / آپارات / لینک مستقیم mp4)</label>
+    <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=...">
+    <button class="btn" id="addBtn">🚀 افزودن و انتشار خودکار برای همه</button>
+    <div class="status" id="addStatus"></div>
+    <div class="hint">
+      • لینک یوتیوب/MP4: در سرور گیت‌هاب دانلود می‌شود و ۱ تا ۲ دقیقه بعد برای همه بدون فیلتر پخش می‌شود.<br>
+      • لینک آپارات: همان لحظه اضافه می‌شود.
+    </div>
+  </div>
+
+  <!-- ۳. لیست ویدیوها -->
+  <div class="box">
+    <h2>۳) مدیریت ویدیوهای منتشرشده</h2>
+    <button class="mini" id="refreshBtn" style="margin-bottom:10px">🔄 بروزرسانی لیست</button>
     <div id="list"></div>
   </div>
-
-  <!-- ذخیره‌سازی -->
-  <div class="box">
-    <h2>💾 انتشار برای همه</h2>
-    <button class="btn ghost" id="exportBtn">⬇️ دانلود فایل videos.json</button>
-    <div class="hint">
-      فایل دانلود شده را در ریشه مخزن گیت‌هاب (کنار index.html) آپلود کنید تا برای همه بازدیدکنندگان نمایش داده شود.
-    </div>
-
-    <label style="margin-top:16px">یا انتشار خودکار با توکن گیت‌هاب (اختیاری)</label>
-    <input type="text" id="ghRepo" placeholder="نام کاربری/نام مخزن: Angektor/manzar">
-    <input type="password" id="ghToken" placeholder="GitHub Token" style="margin-top:8px">
-    <button class="btn" id="pushBtn">🚀 ارسال مستقیم به گیت‌هاب</button>
-  </div>
 </div>
+
+<!-- قالب فایل اکشن گیت‌هاب (بدون تداخل با جاوااسکریپت) -->
+<script type="text/plain" id="workflowYaml">
+name: Auto Add Video
+on:
+  repository_dispatch:
+    types: [add_video]
+  workflow_dispatch:
+    inputs:
+      id:
+        required: true
+      url:
+        required: true
+      title:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install ffmpeg & yt-dlp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install -U yt-dlp
+      - name: Download and update videos.json
+        env:
+          VID_ID: ${{ github.event.client_payload.id || github.event.inputs.id }}
+          VID_URL: ${{ github.event.client_payload.url || github.event.inputs.url }}
+          VID_TITLE: ${{ github.event.client_payload.title || github.event.inputs.title }}
+        run: |
+          python3 - <<'PY'
+          import os, json, subprocess, sys, time
+
+          vid_id = os.environ['VID_ID']
+          vid_url = os.environ['VID_URL']
+          title = os.environ.get('VID_TITLE') or 'ویدیو'
+
+          os.makedirs('videos', exist_ok=True)
+          out_file = f'videos/{vid_id}.mp4'
+
+          def run_dl(extra_args, outf):
+              cmd = [
+                  'yt-dlp',
+                  '--merge-output-format', 'mp4',
+                  '--remux-video', 'mp4',
+                  '--no-playlist',
+                  '--geo-bypass',
+                  '--postprocessor-args', 'ffmpeg:-movflags +faststart',
+                  '-o', outf
+              ] + extra_args + [vid_url]
+              return subprocess.run(cmd).returncode
+
+          strategies = [
+              ['-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b[ext=mp4]/b'],
+              ['--extractor-args', 'youtube:player_client=android_vr,web_safari,ios,mweb', '-f', 'bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/b'],
+              ['--extractor-args', 'youtube:player_client=tv_embedded,web_creator', '-f', 'b[height<=720][ext=mp4]/b'],
+              ['-f', 'b[height<=480][ext=mp4]/b']
+          ]
+
+          ok = False
+          for st in strategies:
+              if run_dl(st, out_file) == 0 and os.path.exists(out_file):
+                  ok = True
+                  break
+
+          if not ok or not os.path.exists(out_file):
+              print('Download failed')
+              sys.exit(1)
+
+          # اگر فایل بزرگتر از 90MB بود، کیفیت پایین‌تر بگیر
+          if os.path.getsize(out_file) > 90 * 1024 * 1024:
+              os.remove(out_file)
+              if run_dl(['-f', 'b[height<=360][ext=mp4]/b'], out_file) != 0:
+                  sys.exit(1)
+
+          data = {'activeId': vid_id, 'videos': []}
+          if os.path.exists('videos.json'):
+              try:
+                  with open('videos.json', 'r', encoding='utf-8') as f:
+                      data = json.load(f)
+              except Exception:
+                  pass
+
+          videos = [v for v in data.get('videos', []) if v.get('id') != vid_id]
+          videos.insert(0, {
+              'id': vid_id,
+              'title': title,
+              'type': 'mp4',
+              'url': out_file,
+              'createdAt': int(time.time() * 1000)
+          })
+          data['videos'] = videos
+          data['activeId'] = vid_id
+
+          with open('videos.json', 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json videos/
+          git commit -m "Auto add video ${{ github.event.client_payload.id || github.event.inputs.id }}" || true
+          git push
+</script>
 
 <script>
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const titleEl = $('title'), typeEl = $('type'), urlEl = $('url');
-  const listEl = $('list'), addBtn = $('addBtn'), exportBtn = $('exportBtn');
-  const ghRepo = $('ghRepo'), ghToken = $('ghToken'), pushBtn = $('pushBtn');
+  const repoEl = $('repo'), tokenEl = $('token'), setupBtn = $('setupBtn'), setupStatus = $('setupStatus');
+  const titleEl = $('title'), urlEl = $('url'), addBtn = $('addBtn'), addStatus = $('addStatus');
+  const listEl = $('list'), refreshBtn = $('refreshBtn');
 
-  let videos = [];
-  let activeId = null;
+  const STORE_KEY = 'auto_cinema_cfg_v1';
+  let cfg = { repo: '', branch: 'main', token: '' };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
 
-  try {
-    const saved = JSON.parse(localStorage.getItem('cinema_control') || '{}');
-    videos = saved.videos || [];
-    activeId = saved.activeId || (videos[0] && videos[0].id) || null;
-  } catch (e) {}
+  repoEl.value = cfg.repo || '';
+  tokenEl.value = cfg.token || '';
 
-  function saveLocal() {
-    localStorage.setItem('cinema_control', JSON.stringify({ videos, activeId }));
-    render();
+  function saveCfg() {
+    cfg.repo = repoEl.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+    cfg.token = tokenEl.value.trim();
+    localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
   }
 
+  function setStatus(el, msg, isErr) {
+    el.textContent = msg;
+    el.className = 'status ' + (isErr ? 'err' : 'ok');
+  }
+
+  function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  async function gh(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'Authorization': 'Bearer ' + cfg.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    }, opts.headers || {});
+    return fetch('https://api.github.com' + path, opts);
+  }
+
+  async function getFileInfo(path) {
+    const r = await gh(`/repos/${cfg.repo}/contents/${path}?ref=${cfg.branch}`);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('GET ' + path + ' failed: ' + r.status);
+    const j = await r.json();
+    const content = decodeURIComponent(escape(atob((j.content || '').replace(/\n/g, ''))));
+    return { sha: j.sha, content };
+  }
+
+  async function putFile(path, content, message) {
+    const info = await getFileInfo(path);
+    const body = {
+      message: message || ('Update ' + path),
+      content: utf8ToBase64(content),
+      branch: cfg.branch
+    };
+    if (info && info.sha) body.sha = info.sha;
+    const r = await gh(`/repos/${cfg.repo}/contents/${path}`, {
+      method: 'PUT',
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) {
+      const err = await r.text();
+      throw new Error('PUT ' + path + ' failed: ' + r.status + ' ' + err);
+    }
+    return r.json();
+  }
+
+  async function deleteFileIfExists(path) {
+    const info = await getFileInfo(path);
+    if (!info) return;
+    await gh(`/repos/${cfg.repo}/contents/${path}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ message: 'Delete ' + path, sha: info.sha, branch: cfg.branch })
+    });
+  }
+
+  // ===== راه‌اندازی =====
+  setupBtn.addEventListener('click', async () => {
+    saveCfg();
+    if (!cfg.repo || !cfg.token) {
+      setStatus(setupStatus, '❌ نام مخزن و توکن را وارد کن!', true);
+      return;
+    }
+    setupBtn.disabled = true;
+    try {
+      setStatus(setupStatus, '⏳ در حال بررسی مخزن...');
+      const r = await gh(`/repos/${cfg.repo}`);
+      if (!r.ok) throw new Error('دسترسی به مخزن نداریم. نام مخزن و توکن را چک کن (کد ' + r.status + ')');
+      const repoInfo = await r.json();
+      cfg.branch = repoInfo.default_branch || 'main';
+      localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
+
+      // ۱) ساخت فایل اکشن
+      setStatus(setupStatus, '⏳ در حال ساخت اکشن دانلود خودکار...');
+      const yaml = document.getElementById('workflowYaml').textContent.trim() + '\n';
+      await putFile('.github/workflows/add-video.yml', yaml, 'Setup auto video workflow');
+
+      // ۲) ساخت videos.json اگر نبود
+      setStatus(setupStatus, '⏳ در حال ساخت فایل لیست ویدیوها...');
+      const vinfo = await getFileInfo('videos.json');
+      if (!vinfo) {
+        await putFile('videos.json', JSON.stringify({ activeId: null, videos: [] }, null, 2), 'Init videos.json');
+      }
+
+      // ۳) ساخت پوشه videos
+      const folderInfo = await getFileInfo('videos/.gitkeep');
+      if (!folderInfo) {
+        await putFile('videos/.gitkeep', '', 'Init videos folder');
+      }
+
+      setStatus(setupStatus, '✅ همه‌چیز خودکار نصب شد! از الان فقط لینک بذار.');
+      await loadList();
+    } catch (err) {
+      setStatus(setupStatus, '❌ ' + err.message, true);
+    } finally {
+      setupBtn.disabled = false;
+    }
+  });
+
+  // ===== تشخیص لینک =====
+  function extractYouTubeId(url) {
+    const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
   function extractAparatId(url) {
     const m = url.match(/aparat\.com\/(?:v\/|embed\/|video\/video\/embed\/videohash\/)([a-zA-Z0-9]+)/);
     return m ? m[1] : null;
   }
-
-  function extractYoutubeId(url) {
-    const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
-
   function genId() {
     return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
 
-  addBtn.addEventListener('click', () => {
-    const title = titleEl.value.trim();
-    const type = typeEl.value;
-    const rawUrl = urlEl.value.trim();
+  // ===== خواندن و نوشتن videos.json =====
+  let currentData = { activeId: null, videos: [] };
 
-    if (!title || !rawUrl) {
-      alert('عنوان و آدرس را وارد کن!');
-      return;
+  async function loadList() {
+    if (!cfg.repo || !cfg.token) return;
+    try {
+      const info = await getFileInfo('videos.json');
+      if (!info) { currentData = { activeId: null, videos: [] }; renderList(); return; }
+      currentData = JSON.parse(info.content);
+      if (!Array.isArray(currentData.videos)) currentData.videos = [];
+      renderList();
+    } catch (e) {
+      console.warn(e);
     }
+  }
 
-    let item = { id: genId(), title, type };
+  async function saveList() {
+    await putFile('videos.json', JSON.stringify(currentData, null, 2), 'Update videos.json');
+  }
 
-    if (type === 'aparat') {
-      const id = extractAparatId(rawUrl) || rawUrl;
-      item.videoId = id;
-    } else if (type === 'youtube') {
-      const id = extractYoutubeId(rawUrl);
-      item.videoId = id || rawUrl;
-      item.url = rawUrl;
-    } else {
-      item.url = rawUrl;
-    }
+  function sourceLabel(v) {
+    if (v.type === 'aparat') return 'آپارات';
+    if (v.type === 'mp4') return 'MP4 سایت';
+    return 'یوتیوب';
+  }
 
-    videos.unshift(item);
-    activeId = item.id;
-    titleEl.value = '';
-    urlEl.value = '';
-    saveLocal();
-  });
-
-  function render() {
+  function renderList() {
     listEl.innerHTML = '';
-    if (!videos.length) {
-      listEl.innerHTML = '<div style="color:#888;font-size:13px">لیست خالی است.</div>';
+    const vids = currentData.videos || [];
+    if (!vids.length) {
+      listEl.innerHTML = '<div style="color:#888;font-size:13px">هنوز ویدیویی اضافه نشده.</div>';
       return;
     }
-
-    videos.forEach(v => {
+    vids.forEach(v => {
       const div = document.createElement('div');
-      div.className = 'item' + (v.id === activeId ? ' active' : '');
+      div.className = 'item' + (v.id === currentData.activeId ? ' active' : '');
       div.innerHTML = `
         <div>
-          <div style="font-size:14px;font-weight:600">${v.title}</div>
-          <div style="font-size:12px;color:#888">${v.type} ${v.id === activeId ? '• 🔴 در حال پخش' : ''}</div>
+          <div style="font-size:14px;font-weight:600">${v.title || 'بدون عنوان'}</div>
+          <div style="font-size:12px;color:#888">${sourceLabel(v)} ${v.id === currentData.activeId ? '• 🔴 در حال پخش' : ''}</div>
         </div>
         <div class="actions">
-          <button class="mini play">پخش</button>
+          <button class="mini play">پخش برای همه</button>
           <button class="mini del">حذف</button>
-        </div>
-      `;
-      div.querySelector('.play').onclick = () => { activeId = v.id; saveLocal(); };
-      div.querySelector('.del').onclick = () => {
-        videos = videos.filter(x => x.id !== v.id);
-        if (activeId === v.id) activeId = videos[0] ? videos[0].id : null;
-        saveLocal();
+        </div>`;
+      div.querySelector('.play').onclick = async () => {
+        currentData.activeId = v.id;
+        await saveList();
+        renderList();
+        setStatus(addStatus, '✅ ویدیو به‌عنوان پخش زنده فعال شد.');
+      };
+      div.querySelector('.del').onclick = async () => {
+        if (!confirm('این ویدیو حذف شود؟')) return;
+        currentData.videos = currentData.videos.filter(x => x.id !== v.id);
+        if (currentData.activeId === v.id) {
+          currentData.activeId = currentData.videos[0] ? currentData.videos[0].id : null;
+        }
+        await saveList();
+        if (v.type === 'mp4' && v.url) {
+          try { await deleteFileIfExists(v.url); } catch (e) {}
+        }
+        renderList();
+        setStatus(addStatus, '🗑 ویدیو حذف شد.');
       };
       listEl.appendChild(div);
     });
   }
 
-  exportBtn.addEventListener('click', () => {
-    const data = { activeId, videos };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'videos.json';
-    a.click();
-  });
+  // ===== افزودن ویدیو =====
+  async function pollForVideo(id, maxSec) {
+    const start = Date.now();
+    while (Date.now() - start < maxSec * 1000) {
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/videos.json?t=${Date.now()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.videos) && data.videos.some(v => v.id === id)) {
+            return true;
+          }
+        }
+      } catch (e) {}
+      const sec = Math.round((Date.now() - start) / 1000);
+      setStatus(addStatus, `⏳ سرور گیت‌هاب در حال دانلود ویدیوست... (${sec} ثانیه)`);
+    }
+    return false;
+  }
 
-  pushBtn.addEventListener('click', async () => {
-    const repo = ghRepo.value.trim();
-    const token = ghToken.value.trim();
-    if (!repo || !token) {
-      alert('نام مخزن و توکن گیت‌هاب را وارد کن!');
+  addBtn.addEventListener('click', async () => {
+    saveCfg();
+    if (!cfg.repo || !cfg.token) {
+      setStatus(addStatus, '❌ اول بخش ۱ را راه‌اندازی کن!', true);
+      return;
+    }
+    const rawUrl = urlEl.value.trim();
+    const title = titleEl.value.trim();
+    if (!rawUrl) {
+      setStatus(addStatus, '❌ لینک ویدیو را وارد کن!', true);
       return;
     }
 
-    const content = JSON.stringify({ activeId, videos }, null, 2);
-    const encoded = btoa(unescape(encodeURIComponent(content)));
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/videos.json`;
-
+    addBtn.disabled = true;
     try {
-      let sha = null;
-      const getRes = await fetch(apiUrl, {
-        headers: { Authorization: 'Bearer ' + token }
-      });
-      if (getRes.ok) {
-        const existing = await getRes.json();
-        sha = existing.sha;
+      // اطمینان از بارگذاری آخرین لیست
+      await loadList();
+
+      const aparatId = extractAparatId(rawUrl);
+      if (aparatId) {
+        // آپارات: همان لحظه بدون دانلود
+        setStatus(addStatus, '⏳ در حال اضافه کردن آپارات...');
+        const id = genId();
+        currentData.videos.unshift({
+          id,
+          title: title || ('ویدیوی آپارات ' + aparatId),
+          type: 'aparat',
+          videoId: aparatId,
+          createdAt: Date.now()
+        });
+        currentData.activeId = id;
+        await saveList();
+        titleEl.value = ''; urlEl.value = '';
+        renderList();
+        setStatus(addStatus, '✅ ویدیوی آپارات اضافه شد و برای همه پخش می‌شود!');
+        return;
       }
 
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: {
-          Authorization: 'Bearer ' + token,
-          'Content-Type': 'application/json'
-        },
+      // یوتیوب یا لینک مستقیم: ارسال به گیت‌هاب برای دانلود خودکار
+      const ytId = extractYouTubeId(rawUrl);
+      const id = genId();
+      const finalTitle = title || (ytId ? ('ویدیوی یوتیوب ' + ytId) : 'ویدیوی جدید');
+
+      setStatus(addStatus, '⏳ ارسال دستور دانلود خودکار به گیت‌هاب...');
+      const disp = await gh(`/repos/${cfg.repo}/dispatches`, {
+        method: 'POST',
         body: JSON.stringify({
-          message: 'Update videos.json from control panel',
-          content: encoded,
-          sha: sha || undefined
+          event_type: 'add_video',
+          client_payload: { id, url: rawUrl, title: finalTitle }
         })
       });
-
-      if (putRes.ok) {
-        alert('✅ با موفقیت روی گیت‌هاب منتشر شد! چند ثانیه بعد در سایت اصلی اعمال می‌شود.');
-      } else {
-        const err = await putRes.json();
-        alert('❌ خطا: ' + (err.message || 'ناموفق'));
+      if (!disp.ok) {
+        const t = await disp.text();
+        throw new Error('ارسال به اکشن ناموفق بود: ' + disp.status + ' ' + t);
       }
-    } catch (e) {
-      alert('❌ خطا در ارتباط با گیت‌هاب');
+
+      titleEl.value = ''; urlEl.value = '';
+      const ok = await pollForVideo(id, 240);
+      if (ok) {
+        await loadList();
+        setStatus(addStatus, '✅ ویدیو دانلود شد و روی سایت برای همه پخش می‌شود!');
+      } else {
+        setStatus(addStatus, '⚠️ زمان انتظار تمام شد. چند لحظه بعد دکمه بروزرسانی لیست را بزن؛ اگر اضافه نشده بود، لاگ Actions گیت‌هاب را چک کن.', true);
+      }
+    } catch (err) {
+      setStatus(addStatus, '❌ ' + err.message, true);
+    } finally {
+      addBtn.disabled = false;
     }
   });
 
-  render();
+  refreshBtn.addEventListener('click', loadList);
+
+  if (cfg.repo && cfg.token) {
+    loadList();
+  }
 })();
 </script>
 </body>
